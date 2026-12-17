@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum GameState { WaitingForTarget, Playing, Result }
+public enum GameState { Menu, WaitingForTarget, Playing, Result }
 
 public readonly struct CollectedItem
 {
@@ -21,7 +21,7 @@ public readonly struct CollectedItem
 }
 
 /// <summary>
-/// 管遊戲流程：等待掃圖卡 → 60 秒遊戲 → 結算與過關判定。
+/// 管遊戲流程：主選單 → 等待掃圖卡 → 60 秒遊戲 → 結算與過關判定；並記錄本次開啟 App 後收集過的物品（圖鑑）。
 /// 圖卡事件從 Vuforia ImageTarget 的 DefaultObserverEventHandler 在 Inspector 接進來：
 /// On Target Found → OnTargetFound()，On Target Lost → OnTargetLost()。
 /// </summary>
@@ -34,19 +34,24 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int scoreToPass = 100;
     [SerializeField] private BubbleSpawner spawner;
 
-    public GameState State { get; private set; } = GameState.WaitingForTarget;
+    public GameState State { get; private set; } = GameState.Menu;
     public int Score { get; private set; }
     public int LostItemsFound { get; private set; }
     public float TimeLeft { get; private set; }
     public bool IsTargetVisible { get; private set; }
     public bool Passed { get; private set; }
+    public bool IsPaused { get; private set; }
     public IReadOnlyList<CollectedItem> Collected => collected;
-    public bool IsRunning => State == GameState.Playing && IsTargetVisible;
+    public bool IsRunning => State == GameState.Playing && IsTargetVisible && !IsPaused;
 
     public event Action StateChanged;
     public event Action ScoreChanged;
 
     private readonly List<CollectedItem> collected = new List<CollectedItem>();
+    // 圖鑑：物品名稱 → 本次開啟 App 後累計收集數。shortcut: 不存檔，關掉 App 就清空；要跨次保留再改用 PlayerPrefs。
+    private readonly Dictionary<string, int> discovered = new Dictionary<string, int>();
+
+    public int DiscoveredCount(string itemName) => discovered.TryGetValue(itemName, out int n) ? n : 0;
 
     /// <summary>過關條件：找回足夠遺失物，或分數達標。</summary>
     public static bool IsPassed(int score, int lostItemsFound, int scoreToPass, int lostItemsToPass)
@@ -92,20 +97,35 @@ public class GameManager : MonoBehaviour
     /// <summary>泡泡被戳破時呼叫。不在遊戲中回傳 false，泡泡就不會消失。</summary>
     public bool Collect(CollectedItem item)
     {
-        if (State != GameState.Playing) return false;
+        if (!IsRunning) return false;
         collected.Add(item);
+        discovered[item.Name] = DiscoveredCount(item.Name) + 1;
         Score += item.Score;
         if (item.IsLostItem) LostItemsFound++;
         ScoreChanged?.Invoke();
         return true;
     }
 
-    /// <summary>重玩：回到等待掃描；圖卡還在畫面中就直接開始。</summary>
+    /// <summary>開始／重玩：回到等待掃描；圖卡還在畫面中就直接開始。</summary>
     public void Restart()
     {
         if (spawner != null) spawner.Clear();
+        IsPaused = false;
         SetState(GameState.WaitingForTarget);
         if (IsTargetVisible) StartGame();
+    }
+
+    public void ReturnToMenu()
+    {
+        if (spawner != null) spawner.Clear();
+        IsPaused = false;
+        SetState(GameState.Menu);
+    }
+
+    /// <summary>開設定或圖鑑時暫停：倒數、生泡泡、戳泡泡都停下來。</summary>
+    public void SetPaused(bool paused)
+    {
+        IsPaused = paused;
     }
 
     private void StartGame()
