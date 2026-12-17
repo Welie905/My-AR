@@ -162,10 +162,15 @@ MonoBehaviour:
   isLostItem: 0
   scoreValue: 10
   ecoFact: "\u624B\u9336\u96FB\u6C60\u542B\u6709\u91CD\u91D1\u5C6C\uFF0C\u4E1F\u9032\u6CB3\u88E1\u6703\u6C61\u67D3\u6C34\u8CEA\uFF0C\u8981\u62FF\u5230\u56DE\u6536\u9EDE\u56DE\u6536\u3002"
-  popEffectPrefab: {fileID: 0}
+  icon: {fileID: 0}
+  popEffectPrefab: {fileID: 8797552446623297149, guid: 4d39d2c82f7ae5a499aac7a841a8222e, type: 3}
   popSound: {fileID: 8300000, guid: 79a2347da881fc044bff98125220561a, type: 3}
+  vibrateOnPop: 1
   floatHeight: 0.004
   floatSpeed: 1.5
+  spinSpeed: 25
+  breathe: 0.03
+  growTime: 0.35
 --- !u!1 &8245531481507369870
 GameObject:
   m_ObjectHideFlags: 0

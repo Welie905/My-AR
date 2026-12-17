@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -25,6 +26,12 @@ public class GameUI : MonoBehaviour
     [Header("遊戲中")]
     [SerializeField] private Text timerText;
     [SerializeField] private Text scoreText;
+    [SerializeField] private Graphic timerBox;              // 最後幾秒變色、跳動
+    [SerializeField] private Color timerWarningColor = new Color(0.91f, 0.36f, 0.36f);
+    [SerializeField] private int warningSeconds = 10;
+    [SerializeField] private GameObject countdownPanel;     // 「3、2、1、開始！」
+    [SerializeField] private Text countdownText;
+    [SerializeField] private GameObject codexBadge;         // 圖鑑按鈕上的「NEW」
 
     [Header("結算")]
     [SerializeField] private Text resultTitleText;
@@ -33,6 +40,17 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Text ecoFactText;
     [SerializeField] private string passMessage = "過關！請向工作人員出示畫面蓋章";
     [SerializeField] private string failMessage = "差一點！再挑戰一次";
+    [SerializeField] private RectTransform resultStamp;     // 過關時蓋下來的印章
+    [SerializeField] private float scoreCountUpTime = 1f;
+
+    [Header("音效（都可留空）")]
+    [SerializeField] private AudioSource sfx;
+    [SerializeField] private AudioClip countdownBeep;
+    [SerializeField] private AudioClip countdownGo;
+    [SerializeField] private AudioClip timerTick;
+    [SerializeField] private AudioClip passSound;
+    [SerializeField] private AudioClip failSound;
+    [SerializeField] private AudioClip codexNewSound;
 
     [Header("首頁按鈕")]
     [SerializeField] private Button startButton;
@@ -56,6 +74,16 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Button resultMenuButton;    // 左上「返回」：回首頁
 
     private readonly List<(Button button, UnityAction action)> bindings = new List<(Button, UnityAction)>();
+    private Color timerNormalColor;
+    private int lastBeep = -1;
+    private int lastTick = -1;
+    private float goShownUntil;
+    private Coroutine resultRoutine;
+
+    private void Awake()
+    {
+        if (timerBox != null) timerNormalColor = timerBox.color;
+    }
 
     private void OnEnable()
     {
@@ -67,6 +95,7 @@ public class GameUI : MonoBehaviour
         }
         game.StateChanged += Refresh;
         game.ScoreChanged += RefreshScore;
+        game.Discovered += OnDiscovered;
 
         Bind(startButton, game.Restart);
         Bind(howToButton, () => ShowHowTo(true));
@@ -91,6 +120,7 @@ public class GameUI : MonoBehaviour
         {
             game.StateChanged -= Refresh;
             game.ScoreChanged -= RefreshScore;
+            game.Discovered -= OnDiscovered;
         }
         foreach ((Button button, UnityAction action) in bindings) button.onClick.RemoveListener(action);
         bindings.Clear();
@@ -105,14 +135,69 @@ public class GameUI : MonoBehaviour
 
     private void Update()
     {
-        if (timerText != null && game.State == GameState.Playing)
+        GameState state = game.State;
+        if (state == GameState.Playing) UpdateTimer();
+        if (state == GameState.Countdown) UpdateCountdown();
+        if (countdownPanel != null && countdownPanel.activeSelf && state == GameState.Playing && Time.time > goShownUntil)
+            countdownPanel.SetActive(false);
+
+        // 遊戲中圖卡離開畫面也顯示掃描提示，並輕輕呼吸提醒
+        bool showHint = state == GameState.WaitingForTarget
+            || ((state == GameState.Playing || state == GameState.Countdown) && !game.IsTargetVisible);
+        if (scanHintPanel != null)
         {
-            int seconds = Mathf.CeilToInt(game.TimeLeft);
-            timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
+            if (scanHintPanel.activeSelf != showHint) scanHintPanel.SetActive(showHint);
+            if (showHint) scanHintPanel.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 3f) * 0.04f);
         }
-        // 遊戲中圖卡離開畫面也顯示掃描提示
-        bool showHint = game.State == GameState.WaitingForTarget || (game.State == GameState.Playing && !game.IsTargetVisible);
-        if (scanHintPanel != null && scanHintPanel.activeSelf != showHint) scanHintPanel.SetActive(showHint);
+
+        if (codexBadge != null)
+        {
+            bool badge = game.HasUnseenDiscovery && (codexPanel == null || !codexPanel.activeSelf);
+            if (codexBadge.activeSelf != badge) codexBadge.SetActive(badge);
+            if (badge) codexBadge.transform.localScale = Vector3.one * (1f + Mathf.Abs(Mathf.Sin(Time.time * 4f)) * 0.15f);
+        }
+    }
+
+    private void UpdateTimer()
+    {
+        int seconds = Mathf.CeilToInt(game.TimeLeft);
+        if (timerText != null) timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
+        bool warning = seconds <= warningSeconds && game.IsRunning;
+        if (timerBox != null)
+        {
+            timerBox.color = warning ? timerWarningColor : timerNormalColor;
+            float pulse = warning ? 1f + (1f - (game.TimeLeft % 1f)) * 0.08f : 1f;
+            timerBox.transform.localScale = new Vector3(pulse, pulse, 1f);
+        }
+        if (warning && seconds != lastTick)
+        {
+            lastTick = seconds;
+            Play(timerTick);
+        }
+    }
+
+    private void UpdateCountdown()
+    {
+        int n = Mathf.CeilToInt(game.CountdownLeft);
+        if (countdownPanel != null && !countdownPanel.activeSelf) countdownPanel.SetActive(true);
+        if (countdownText != null)
+        {
+            countdownText.text = n.ToString();
+            float k = 1f - (game.CountdownLeft % 1f);   // 每個數字從大縮到正常
+            countdownText.transform.localScale = Vector3.one * Mathf.Lerp(1.6f, 1f, Mathf.Clamp01(k * 3f));
+        }
+        if (n != lastBeep && game.IsTargetVisible)
+        {
+            lastBeep = n;
+            Play(countdownBeep);
+        }
+    }
+
+    private void OnDiscovered(string itemName) => Play(codexNewSound);
+
+    private void Play(AudioClip clip)
+    {
+        if (sfx != null && clip != null) sfx.PlayOneShot(clip);
     }
 
     private void Refresh()
@@ -120,13 +205,25 @@ public class GameUI : MonoBehaviour
         GameState state = game.State;
         SetActive(menuPanel, state == GameState.Menu);
         SetActive(howToPanel, false);
-        SetActive(hudPanel, state == GameState.WaitingForTarget || state == GameState.Playing);
+        SetActive(hudPanel, state == GameState.WaitingForTarget || state == GameState.Countdown || state == GameState.Playing);
         SetActive(resultPanel, state == GameState.Result);
         SetActive(codexPanel, false);
         SetActive(settingsPanel, false);
         if (state == GameState.WaitingForTarget && timerText != null) timerText.text = "00:00";
+        if (state == GameState.Countdown) lastBeep = -1;
+        if (state == GameState.Playing && countdownPanel != null && countdownPanel.activeSelf)
+        {
+            // 倒數結束：顯示「開始！」一下
+            if (countdownText != null) { countdownText.text = "開始！"; countdownText.transform.localScale = Vector3.one; }
+            goShownUntil = Time.time + 0.7f;
+            Play(countdownGo);
+        }
+        else SetActive(countdownPanel, false);
+        lastTick = -1;
+        if (timerBox != null) { timerBox.color = timerNormalColor; timerBox.transform.localScale = Vector3.one; }
         RefreshScore();
-        if (state == GameState.Result) FillResult();
+        if (resultRoutine != null) { StopCoroutine(resultRoutine); resultRoutine = null; }
+        if (state == GameState.Result) resultRoutine = StartCoroutine(ShowResult());
     }
 
     private void RefreshScore()
@@ -145,6 +242,7 @@ public class GameUI : MonoBehaviour
     {
         SetActive(panel, show);
         game.SetPaused(show);
+        if (show && panel == codexPanel) game.MarkDiscoveriesSeen();
     }
 
     private static void QuitApp()
@@ -156,13 +254,34 @@ public class GameUI : MonoBehaviour
 #endif
     }
 
-    private void FillResult()
+    // 結算：分數從 0 往上跳，過關的話再蓋上印章。
+    private IEnumerator ShowResult()
     {
         if (resultTitleText != null) resultTitleText.text = game.Passed ? passMessage : failMessage;
-        if (resultScoreText != null) resultScoreText.text = game.Score.ToString();
         if (resultItemsText != null)
             resultItemsText.text = $"找回遺失物 {game.LostItemsFound} 件\n{BuildItemList()}";
         if (ecoFactText != null) ecoFactText.text = BuildEcoFacts();
+        if (resultStamp != null) resultStamp.gameObject.SetActive(false);
+
+        int finalScore = game.Score;
+        for (float t = 0f; t < scoreCountUpTime && finalScore > 0; t += Time.deltaTime)
+        {
+            if (resultScoreText != null) resultScoreText.text = Mathf.RoundToInt(finalScore * (t / scoreCountUpTime)).ToString();
+            yield return null;
+        }
+        if (resultScoreText != null) resultScoreText.text = finalScore.ToString();
+        Play(game.Passed ? passSound : failSound);
+
+        if (!game.Passed || resultStamp == null) yield break;
+        resultStamp.gameObject.SetActive(true);
+        const float stampTime = 0.25f;
+        for (float t = 0f; t < stampTime; t += Time.deltaTime)
+        {
+            resultStamp.localScale = Vector3.one * Mathf.Lerp(2.5f, 1f, t / stampTime);
+            yield return null;
+        }
+        resultStamp.localScale = Vector3.one;
+        resultRoutine = null;
     }
 
     private string BuildItemList()

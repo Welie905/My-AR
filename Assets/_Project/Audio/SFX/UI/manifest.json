@@ -1,0 +1,103 @@
+{
+ "theme": "wood",
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "ui_click",
+   "file": "ui_click.wav",
+   "files": [
+    "ui_click.wav"
+   ],
+   "sound": "switch/push",
+   "dur_s": 0.34,
+   "lufs_max": -17.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "countdown_beep",
+   "file": "countdown_beep.wav",
+   "files": [
+    "countdown_beep.wav"
+   ],
+   "sound": "countdown/beep",
+   "dur_s": 0.355,
+   "lufs_max": -15.9,
+   "loop": false,
+   "ok": true,
+   "pitch": "G5"
+  },
+  {
+   "name": "countdown_go",
+   "file": "countdown_go.wav",
+   "files": [
+    "countdown_go.wav"
+   ],
+   "sound": "menu/select",
+   "dur_s": 2.706,
+   "lufs_max": -14.8,
+   "loop": false,
+   "ok": true,
+   "pitch": "G5"
+  },
+  {
+   "name": "timer_tick",
+   "file": "timer_tick.wav",
+   "files": [
+    "timer_tick.wav"
+   ],
+   "sound": "clock/mechanical",
+   "dur_s": 0.422,
+   "lufs_max": -15.7,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "result_pass",
+   "file": "result_pass.wav",
+   "files": [
+    "result_pass.wav"
+   ],
+   "sound": "bed/playful",
+   "dur_s": 16.0,
+   "lufs_max": -24.0,
+   "loop": true,
+   "ok": true,
+   "pitch": "G2"
+  },
+  {
+   "name": "result_fail",
+   "file": "result_fail.wav",
+   "files": [
+    "result_fail.wav"
+   ],
+   "sound": "error/fall",
+   "dur_s": 0.45,
+   "lufs_max": -14.4,
+   "loop": false,
+   "ok": true,
+   "pitch": "G3"
+  },
+  {
+   "name": "codex_new",
+   "file": "codex_new.wav",
+   "files": [
+    "codex_new.wav"
+   ],
+   "sound": "success/fifth",
+   "dur_s": 2.716,
+   "lufs_max": -14.1,
+   "loop": false,
+   "ok": true,
+   "pitch": "G5"
+  }
+ ]
+}

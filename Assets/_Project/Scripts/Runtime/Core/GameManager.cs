@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum GameState { Menu, WaitingForTarget, Playing, Result }
+public enum GameState { Menu, WaitingForTarget, Countdown, Playing, Result }
 
 public readonly struct CollectedItem
 {
@@ -21,7 +21,7 @@ public readonly struct CollectedItem
 }
 
 /// <summary>
-/// 管遊戲流程：主選單 → 等待掃圖卡 → 60 秒遊戲 → 結算與過關判定；並記錄本次開啟 App 後收集過的物品（圖鑑）。
+/// 管遊戲流程：主選單 → 等待掃圖卡 → 3、2、1 倒數 → 60 秒遊戲 → 結算與過關判定；並記錄本次開啟 App 後收集過的物品（圖鑑）。
 /// 圖卡事件從 Vuforia ImageTarget 的 DefaultObserverEventHandler 在 Inspector 接進來：
 /// On Target Found → OnTargetFound()，On Target Lost → OnTargetLost()。
 /// </summary>
@@ -30,6 +30,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [SerializeField] private float gameDuration = 60f;
+    [SerializeField] private float countdownDuration = 3f;  // 掃到圖卡後的「3、2、1」秒數；0 = 直接開始
     [SerializeField] private int lostItemsToPass = 2;
     [SerializeField] private int scoreToPass = 100;
     [SerializeField] private BubbleSpawner spawner;
@@ -41,11 +42,16 @@ public class GameManager : MonoBehaviour
     public bool IsTargetVisible { get; private set; }
     public bool Passed { get; private set; }
     public bool IsPaused { get; private set; }
+    public float CountdownLeft { get; private set; }
+    /// <summary>圖鑑有新解鎖、玩家還沒打開圖鑑看過。</summary>
+    public bool HasUnseenDiscovery { get; private set; }
     public IReadOnlyList<CollectedItem> Collected => collected;
     public bool IsRunning => State == GameState.Playing && IsTargetVisible && !IsPaused;
 
     public event Action StateChanged;
     public event Action ScoreChanged;
+    /// <summary>某種物品第一次被收集（圖鑑新解鎖），參數是物品名稱。</summary>
+    public event Action<string> Discovered;
 
     private readonly List<CollectedItem> collected = new List<CollectedItem>();
     // 圖鑑：物品名稱 → 本次開啟 App 後累計收集數。shortcut: 不存檔，關掉 App 就清空；要跨次保留再改用 PlayerPrefs。
@@ -77,6 +83,12 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        if (State == GameState.Countdown && IsTargetVisible && !IsPaused)
+        {
+            CountdownLeft -= Time.deltaTime;
+            if (CountdownLeft <= 0f) BeginPlaying();
+            return;
+        }
         if (!IsRunning) return;
         TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
         if (TimeLeft <= 0f) EndGame();
@@ -99,7 +111,13 @@ public class GameManager : MonoBehaviour
     {
         if (!IsRunning) return false;
         collected.Add(item);
+        bool isNew = DiscoveredCount(item.Name) == 0;
         discovered[item.Name] = DiscoveredCount(item.Name) + 1;
+        if (isNew)
+        {
+            HasUnseenDiscovery = true;
+            Discovered?.Invoke(item.Name);
+        }
         Score += item.Score;
         if (item.IsLostItem) LostItemsFound++;
         ScoreChanged?.Invoke();
@@ -122,6 +140,11 @@ public class GameManager : MonoBehaviour
         SetState(GameState.Menu);
     }
 
+    public void MarkDiscoveriesSeen()
+    {
+        HasUnseenDiscovery = false;
+    }
+
     /// <summary>開設定或圖鑑時暫停：倒數、生泡泡、戳泡泡都停下來。</summary>
     public void SetPaused(bool paused)
     {
@@ -135,7 +158,15 @@ public class GameManager : MonoBehaviour
         LostItemsFound = 0;
         Passed = false;
         TimeLeft = gameDuration;
+        CountdownLeft = countdownDuration;
         ScoreChanged?.Invoke();
+        if (countdownDuration > 0f) SetState(GameState.Countdown);
+        else BeginPlaying();
+    }
+
+    private void BeginPlaying()
+    {
+        CountdownLeft = 0f;
         SetState(GameState.Playing);
     }
 
