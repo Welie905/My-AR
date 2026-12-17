@@ -38,3 +38,8 @@ CLAUDE.local.md
 *.mdb
 sysinfo.txt
 **/crash_report*
+
+# Vuforia 執行時的本機紀錄
+QCAR/
+# 本機 AI 工具（Unity MCP）設定
+ProjectSettings/Packages/com.unity.ai.assistant/

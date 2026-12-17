@@ -1,0 +1,54 @@
+{
+    "name": "BubbleControls",
+    "maps": [
+        {
+            "name": "Gameplay",
+            "id": "6f1c2a9e-3b7d-4e51-9a0c-2d8e4f6b1a01",
+            "actions": [
+                {
+                    "name": "Tap",
+                    "type": "Button",
+                    "id": "a3d5e7f9-1b2c-4d6e-8f0a-3c5e7a9b1d02",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Point",
+                    "type": "Value",
+                    "id": "b4e6f8a0-2c3d-4e7f-9a1b-4d6f8b0c2e03",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "c5f7a9b1-3d4e-4f80-8b2c-5e7a9c1d3f04",
+                    "path": "<Pointer>/press",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Tap",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d6a8b0c2-4e5f-4091-9c3d-6f8b0d2e4a05",
+                    "path": "<Pointer>/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Point",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
