@@ -13,6 +13,8 @@ public class BubbleSpawner : MonoBehaviour
     [SerializeField] private Vector2 heightRange = new Vector2(0.05f, 0.2f);
     [SerializeField] private int maxBubbles = 6;
     [SerializeField] private float spawnInterval = 1.2f;
+    [SerializeField] private float minSpacing = 0.05f;                  // 泡泡中心最小距離（本地座標）；需大於泡泡直徑 + 上下漂浮幅度
+    [SerializeField] private int placementTries = 12;                   // 找不到空位就跳過這次，下個間隔再試
 
     private readonly List<Bubble> alive = new List<Bubble>();
     private float nextSpawnTime;
@@ -31,12 +33,35 @@ public class BubbleSpawner : MonoBehaviour
         Bubble prefab = bubblePrefabs[Random.Range(0, bubblePrefabs.Length)];
         if (prefab == null) return;
 
+        if (!TryFindFreeSpot(out Vector3 spot)) return;
+
         Bubble bubble = Instantiate(prefab, Root);
-        bubble.transform.localPosition = new Vector3(
-            Random.Range(-areaSize.x, areaSize.x) * 0.5f,
-            Random.Range(heightRange.x, heightRange.y),
-            Random.Range(-areaSize.y, areaSize.y) * 0.5f);
+        bubble.transform.localPosition = spot;
         alive.Add(bubble);
+    }
+
+    private bool TryFindFreeSpot(out Vector3 spot)
+    {
+        for (int i = 0; i < placementTries; i++)
+        {
+            spot = new Vector3(
+                Random.Range(-areaSize.x, areaSize.x) * 0.5f,
+                Random.Range(heightRange.x, heightRange.y),
+                Random.Range(-areaSize.y, areaSize.y) * 0.5f);
+            if (IsFree(spot)) return true;
+        }
+        spot = default;
+        return false;
+    }
+
+    private bool IsFree(Vector3 spot)
+    {
+        foreach (Bubble other in alive)
+        {
+            // 泡泡直接生在 Root 底下，localPosition 就是 Root 本地座標
+            if ((other.transform.localPosition - spot).sqrMagnitude < minSpacing * minSpacing) return false;
+        }
+        return true;
     }
 
     public void Clear()
