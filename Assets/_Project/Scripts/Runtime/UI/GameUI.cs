@@ -50,6 +50,11 @@ public class GameUI : MonoBehaviour
     [SerializeField] private RectTransform resultStamp;     // 過關時蓋下來的印章
     [SerializeField] private float scoreCountUpTime = 1f;
 
+    [Header("結算的水色")]
+    [SerializeField] private RiverScene river;            // 留空 = 水色固定
+    [SerializeField] private Graphic[] resultWater;       // 下半部的水
+    [SerializeField] private Color resultMudColor = new Color(0.29f, 0.255f, 0.15f);
+
     [Header("音效（都可留空）")]
     [SerializeField] private AudioSource sfx;
     [SerializeField] private AudioClip countdownBeep;
@@ -89,6 +94,7 @@ public class GameUI : MonoBehaviour
     private int lastBeep = -1;
     private int lastTick = -1;
     private float goShownUntil;
+    private Color[] resultWaterColors; // 場景裡原本的顏色 = 最乾淨的樣子
     private Coroutine resultRoutine;
 
     private void Awake()
@@ -323,14 +329,21 @@ public class GameUI : MonoBehaviour
         if (ecoFactText != null) ecoFactText.text = PickEcoFact();
         if (resultStamp != null) resultStamp.gameObject.SetActive(false);
 
+        float began = Time.unscaledTime, settled = Mathf.Max(landed, began + scoreCountUpTime);
         int finalScore = game.Score;
         for (float t = 0f; t < scoreCountUpTime && finalScore > 0; t += Time.deltaTime)
         {
             if (resultScoreText != null) resultScoreText.text = Mathf.RoundToInt(finalScore * (t / scoreCountUpTime)).ToString();
+            TintResultWater(Mathf.InverseLerp(began, settled, Time.unscaledTime));
             yield return null;
         }
         if (resultScoreText != null) resultScoreText.text = finalScore.ToString();
-        while (Time.unscaledTime < landed) yield return null; // 貼紙都貼好才宣布結果
+        while (Time.unscaledTime < landed) // 貼紙都貼好才宣布結果
+        {
+            TintResultWater(Mathf.InverseLerp(began, settled, Time.unscaledTime));
+            yield return null;
+        }
+        TintResultWater(1f);
         Play(game.Passed ? passSound : failSound);
 
         if (!game.Passed || resultStamp == null) yield break;
@@ -343,6 +356,17 @@ public class GameUI : MonoBehaviour
         }
         resultStamp.localScale = Vector3.one;
         resultRoutine = null;
+    }
+
+    // 結算的水從混濁開始，隨著貼紙落下變清；撿得越多，最後越乾淨。
+    private void TintResultWater(float k)
+    {
+        if (river == null) return;
+        if (resultWaterColors == null) resultWaterColors = System.Array.ConvertAll(resultWater, g => g.color);
+        for (int i = 0; i < resultWater.Length; i++)
+        {
+            resultWater[i].color = Color.Lerp(resultMudColor, resultWaterColors[i], river.CleanGoal * k);
+        }
     }
 
     // 每種物品一張貼紙，右下角標數量，一張一張掉下來。種類少就放大，不要空一大塊。回傳最後一張落地的時間。

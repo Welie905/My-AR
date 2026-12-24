@@ -13,6 +13,7 @@ public class Bubble : MonoBehaviour
 {
     /// <summary>任何泡泡被戳破時通知（給「+10」飄字等畫面回饋用）。</summary>
     public static event Action<Bubble> Popped;
+    public static event Action<Bubble> Surfaced; // 從水面冒出來的那一刻
 
     [Header("收集物")]
     [SerializeField] private string itemName = "寶特瓶";
@@ -40,6 +41,8 @@ public class Bubble : MonoBehaviour
     [SerializeField] private float spinSpeed = 25f;      // 繞垂直軸慢慢轉（度／秒）
     [SerializeField] private float breathe = 0.03f;      // 大小微微呼吸的幅度（3%）
     [SerializeField] private float growTime = 0.35f;     // 出現時從 0 長大的時間
+    [SerializeField] private float riseTime = 0.9f;      // 從水裡浮到定位的時間，0 = 直接出現在定位
+    [SerializeField] private float riseFrom = -0.02f;    // 從圖卡上方多高開始浮（負的 = 水面下）
 
     private Vector3 startLocalPosition;
     private Vector3 baseScale;
@@ -54,13 +57,17 @@ public class Bubble : MonoBehaviour
         phase = Random.value * 10f;
         bornTime = Time.time;
         transform.localScale = Vector3.zero;
+        Surfaced?.Invoke(this);
     }
 
     private void Update()
     {
         if (popped) return;
         float t = Time.time + phase;
-        transform.localPosition = startLocalPosition + Vector3.up * (Mathf.Sin(t * floatSpeed) * floatHeight);
+        float left = riseTime > 0f ? 1f - Mathf.Clamp01((Time.time - bornTime) / riseTime) : 0f; // 1 = 還在水裡，0 = 到定位
+        Vector3 home = startLocalPosition;
+        home.y = Mathf.Lerp(home.y, riseFrom, left * left);
+        transform.localPosition = home + Vector3.up * (Mathf.Sin(t * floatSpeed) * floatHeight * (1f - left));
         transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.Self);
         float grow = EaseOutBack(Mathf.Clamp01((Time.time - bornTime) / growTime));
         transform.localScale = baseScale * (grow * (1f + Mathf.Sin(t * 2.3f) * breathe));
