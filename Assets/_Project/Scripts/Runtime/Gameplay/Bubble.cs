@@ -25,7 +25,7 @@ public class Bubble : MonoBehaviour
     public string ItemName => itemName;
     public bool IsLostItem => isLostItem;
     public int ScoreValue => scoreValue;
-    public string EcoFact => ecoFact;
+    public string EcoFact => ecoFact.Replace(' ', '\u00A0'); // uGUI Text 會優先在空白處斷行，中文夾數字時會斷得很怪
     public string PopMessage => popMessage;
     public Sprite Icon => icon;
 
