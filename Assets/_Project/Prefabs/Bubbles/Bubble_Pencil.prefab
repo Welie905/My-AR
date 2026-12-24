@@ -162,7 +162,7 @@ MonoBehaviour:
   isLostItem: 1
   scoreValue: 30
   ecoFact: "\u6771\u897F\u6389\u9032\u6EAA\u88E1\u4E0D\u53EA\u6703\u5F04\u4E1F\uFF0C\u9084\u53EF\u80FD\u8B8A\u6210\u5783\u573E\u50B7\u5BB3\u6CB3\u88E1\u7684\u751F\u7269\uFF0C\u8A18\u5F97\u6536\u597D\u81EA\u5DF1\u7684\u7269\u54C1\u3002"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 89784b8463b4ff842baa0119e664cde2, type: 3}
   popEffectPrefab: {fileID: 8797552446623297149, guid: 4d39d2c82f7ae5a499aac7a841a8222e, type: 3}
   popSound: {fileID: 8300000, guid: 79a2347da881fc044bff98125220561a, type: 3}
   vibrateOnPop: 1

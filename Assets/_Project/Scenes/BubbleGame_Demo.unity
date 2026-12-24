@@ -370,7 +370,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.12156863, g: 0.37254903, b: 0.54509807, a: 0.96}
+  m_Color: {r: 0.12156863, g: 0.37254903, b: 0.54509807, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7492,8 +7492,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 35}
-  m_SizeDelta: {x: -56, y: -110}
+  m_AnchoredPosition: {x: 0, y: 47}
+  m_SizeDelta: {x: -56, y: -126}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1721760824
 MonoBehaviour:
