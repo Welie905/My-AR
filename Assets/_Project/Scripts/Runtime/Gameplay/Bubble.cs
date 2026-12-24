@@ -70,7 +70,7 @@ public class Bubble : MonoBehaviour
     {
         if (popped) return;
         GameManager game = GameManager.Instance;
-        if (game == null || !game.Collect(new CollectedItem(itemName, isLostItem, scoreValue, ecoFact))) return;
+        if (game == null || !game.Collect(new CollectedItem(itemName, isLostItem, scoreValue, ecoFact, icon))) return;
 
         popped = true;
         GetComponent<Collider>().enabled = false;

@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -26,6 +25,7 @@ public class GameUI : MonoBehaviour
     [Header("遊戲中")]
     [SerializeField] private Text timerText;
     [SerializeField] private Text scoreText;
+    [SerializeField] private Text lostItemsText;            // 「遺失物 1/2」，讓玩家知道離過關多近
     [SerializeField] private Graphic timerBox;              // 最後幾秒變色、跳動
     [SerializeField] private Color timerWarningColor = new Color(0.91f, 0.36f, 0.36f);
     [SerializeField] private int warningSeconds = 10;
@@ -36,10 +36,15 @@ public class GameUI : MonoBehaviour
     [Header("結算")]
     [SerializeField] private Text resultTitleText;
     [SerializeField] private Text resultScoreText;
-    [SerializeField] private Text resultItemsText;
+    [SerializeField] private Text resultHintText;           // 標題下的一行說明
+    [SerializeField] private Text resultItemsText;          // 「遺失物 2 件・廢棄物 5 件」
+    [SerializeField] private RectTransform resultItemContainer; // 這次撿到的貼紙，每種一格
+    [SerializeField] private GameObject resultItemTemplate;     // 停用的格子範本：底下要有 Image "Icon" 與 Text "Count"
     [SerializeField] private Text ecoFactText;
-    [SerializeField] private string passMessage = "過關！請向工作人員出示畫面蓋章";
-    [SerializeField] private string failMessage = "差一點！再挑戰一次";
+    [SerializeField] private string passMessage = "過關！";
+    [SerializeField] private string failMessage = "差一點！";
+    [SerializeField] private string passHint = "請向工作人員出示這個畫面蓋章";
+    [SerializeField] private string failHint = "再戳一次，把筏子溪撿乾淨";
     [SerializeField] private RectTransform resultStamp;     // 過關時蓋下來的印章
     [SerializeField] private float scoreCountUpTime = 1f;
 
@@ -57,6 +62,7 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Button howToButton;
     [SerializeField] private Button menuQuitButton;
     [SerializeField] private Button howToBackButton;
+    [SerializeField] private Button howToStartButton;    // 看完玩法直接開始
 
     [Header("遊戲按鈕")]
     [SerializeField] private Button gameBackButton;      // 左上「返回」：回首頁
@@ -100,6 +106,7 @@ public class GameUI : MonoBehaviour
         Bind(startButton, game.Restart);
         Bind(howToButton, () => ShowHowTo(true));
         Bind(howToBackButton, () => ShowHowTo(false));
+        Bind(howToStartButton, game.Restart);
         Bind(menuQuitButton, QuitApp);
         Bind(gameBackButton, game.ReturnToMenu);
         Bind(settingsButton, () => ShowOverlay(settingsPanel, true));
@@ -209,7 +216,6 @@ public class GameUI : MonoBehaviour
         SetActive(resultPanel, state == GameState.Result);
         SetActive(codexPanel, false);
         SetActive(settingsPanel, false);
-        if (state == GameState.WaitingForTarget && timerText != null) timerText.text = "00:00";
         if (state == GameState.Countdown) lastBeep = -1;
         if (state == GameState.Playing && countdownPanel != null && countdownPanel.activeSelf)
         {
@@ -221,6 +227,7 @@ public class GameUI : MonoBehaviour
         else SetActive(countdownPanel, false);
         lastTick = -1;
         if (timerBox != null) { timerBox.color = timerNormalColor; timerBox.transform.localScale = Vector3.one; }
+        UpdateTimer();
         RefreshScore();
         if (resultRoutine != null) { StopCoroutine(resultRoutine); resultRoutine = null; }
         if (state == GameState.Result) resultRoutine = StartCoroutine(ShowResult());
@@ -228,7 +235,10 @@ public class GameUI : MonoBehaviour
 
     private void RefreshScore()
     {
-        if (scoreText != null) scoreText.text = $"分數 {game.Score}";
+        if (scoreText != null) scoreText.text = $"{game.Score} 分";
+        if (lostItemsText != null) lostItemsText.text = game.LostItemsFound < game.LostItemsToPass
+            ? $"遺失物 {game.LostItemsFound}/{game.LostItemsToPass}"
+            : $"遺失物 {game.LostItemsFound} 件"; // 已達標就只顯示件數，避免「5/2」
     }
 
     private void ShowHowTo(bool show)
@@ -258,9 +268,11 @@ public class GameUI : MonoBehaviour
     private IEnumerator ShowResult()
     {
         if (resultTitleText != null) resultTitleText.text = game.Passed ? passMessage : failMessage;
+        if (resultHintText != null) resultHintText.text = game.Passed ? passHint : failHint;
         if (resultItemsText != null)
-            resultItemsText.text = $"找回遺失物 {game.LostItemsFound} 件\n{BuildItemList()}";
-        if (ecoFactText != null) ecoFactText.text = BuildEcoFacts();
+            resultItemsText.text = $"遺失物 {game.LostItemsFound} 件・廢棄物 {game.Collected.Count - game.LostItemsFound} 件";
+        ShowCollectedItems();
+        if (ecoFactText != null) ecoFactText.text = PickEcoFact();
         if (resultStamp != null) resultStamp.gameObject.SetActive(false);
 
         int finalScore = game.Score;
@@ -284,40 +296,37 @@ public class GameUI : MonoBehaviour
         resultRoutine = null;
     }
 
-    private string BuildItemList()
+    // 每種物品一張貼紙，右下角標數量。
+    private void ShowCollectedItems()
     {
-        var cleared = new Dictionary<string, int>();
-        var returned = new Dictionary<string, int>();
-        foreach (CollectedItem item in game.Collected)
+        if (resultItemContainer == null || resultItemTemplate == null) return;
+        foreach (Transform child in resultItemContainer)
         {
-            Dictionary<string, int> target = item.IsLostItem ? returned : cleared;
-            target.TryGetValue(item.Name, out int count);
-            target[item.Name] = count + 1;
+            if (child.gameObject != resultItemTemplate) Destroy(child.gameObject);
         }
 
-        var sb = new StringBuilder();
-        sb.AppendLine("歸還遺失物：");
-        AppendCounts(sb, returned);
-        sb.AppendLine("清除廢棄物：");
-        AppendCounts(sb, cleared);
-        return sb.ToString();
-    }
-
-    private static void AppendCounts(StringBuilder sb, Dictionary<string, int> counts)
-    {
-        if (counts.Count == 0) sb.AppendLine("　（無）");
-        foreach (KeyValuePair<string, int> pair in counts) sb.AppendLine($"　{pair.Key} ×{pair.Value}");
-    }
-
-    private string BuildEcoFacts()
-    {
-        var seen = new HashSet<string>();
-        var sb = new StringBuilder();
+        var counts = new Dictionary<string, int>();
+        var icons = new Dictionary<string, Sprite>();
         foreach (CollectedItem item in game.Collected)
         {
-            if (!string.IsNullOrEmpty(item.EcoFact) && seen.Add(item.EcoFact)) sb.AppendLine($"・{item.EcoFact}");
+            counts.TryGetValue(item.Name, out int count);
+            counts[item.Name] = count + 1;
+            icons[item.Name] = item.Icon;
         }
-        return sb.Length > 0 ? sb.ToString() : "戳破泡泡就能認識筏子溪的環保小知識喔！";
+        foreach (KeyValuePair<string, int> pair in counts)
+        {
+            GameObject slot = Instantiate(resultItemTemplate, resultItemContainer);
+            slot.SetActive(true);
+            slot.transform.Find("Icon").GetComponent<Image>().sprite = icons[pair.Key];
+            slot.transform.Find("Count").GetComponent<Text>().text = $"×{pair.Value}";
+        }
+    }
+
+    // 從這次撿到的東西挑一則小知識，其他的可以在圖鑑看。
+    private string PickEcoFact()
+    {
+        if (game.Collected.Count == 0) return "戳破泡泡，就能認識筏子溪的環保小知識。";
+        return game.Collected[Random.Range(0, game.Collected.Count)].EcoFact;
     }
 
     private static void SetActive(GameObject panel, bool active)

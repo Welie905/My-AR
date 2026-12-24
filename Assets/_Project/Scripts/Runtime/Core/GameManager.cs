@@ -10,13 +10,15 @@ public readonly struct CollectedItem
     public readonly bool IsLostItem;
     public readonly int Score;
     public readonly string EcoFact;
+    public readonly Sprite Icon;
 
-    public CollectedItem(string name, bool isLostItem, int score, string ecoFact)
+    public CollectedItem(string name, bool isLostItem, int score, string ecoFact, Sprite icon = null)
     {
         Name = name;
         IsLostItem = isLostItem;
         Score = score;
         EcoFact = ecoFact;
+        Icon = icon;
     }
 }
 
@@ -38,6 +40,7 @@ public class GameManager : MonoBehaviour
     public GameState State { get; private set; } = GameState.Menu;
     public int Score { get; private set; }
     public int LostItemsFound { get; private set; }
+    public int LostItemsToPass => lostItemsToPass;
     public float TimeLeft { get; private set; }
     public bool IsTargetVisible { get; private set; }
     public bool Passed { get; private set; }
@@ -129,6 +132,11 @@ public class GameManager : MonoBehaviour
     {
         if (spawner != null) spawner.Clear();
         IsPaused = false;
+        collected.Clear();
+        Score = 0;
+        LostItemsFound = 0;
+        Passed = false;
+        TimeLeft = gameDuration;
         SetState(GameState.WaitingForTarget);
         if (IsTargetVisible) StartGame();
     }
@@ -153,13 +161,7 @@ public class GameManager : MonoBehaviour
 
     private void StartGame()
     {
-        collected.Clear();
-        Score = 0;
-        LostItemsFound = 0;
-        Passed = false;
-        TimeLeft = gameDuration;
         CountdownLeft = countdownDuration;
-        ScoreChanged?.Invoke();
         if (countdownDuration > 0f) SetState(GameState.Countdown);
         else BeginPlaying();
     }
