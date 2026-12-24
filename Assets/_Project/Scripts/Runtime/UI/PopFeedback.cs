@@ -40,15 +40,24 @@ public class PopFeedback : MonoBehaviour
         label.gameObject.SetActive(true);
         label.text = bubble.IsLostItem ? $"+{bubble.ScoreValue} 找到了！" : $"+{bubble.ScoreValue}";
         label.color = bubble.IsLostItem ? lostItemColor : normalColor;
-        StartCoroutine(Rise((RectTransform)label.transform, label, local));
+        float time = duration;
+        if (!string.IsNullOrEmpty(bubble.PopMessage))
+        {
+            label.text = $"+{bubble.ScoreValue}\n{bubble.PopMessage}";
+            time *= 2.5f; // 字比較多，留久一點才看得完
+        }
+        // 泡泡靠邊時把字往內推，不要被螢幕切掉
+        float room = Mathf.Max(0f, (canvasRect.rect.width - label.preferredWidth) * 0.5f - 20f);
+        local.x = Mathf.Clamp(local.x, -room, room);
+        StartCoroutine(Rise((RectTransform)label.transform, label, local, time));
     }
 
-    private IEnumerator Rise(RectTransform rt, Text label, Vector2 start)
+    private IEnumerator Rise(RectTransform rt, Text label, Vector2 start, float time)
     {
         Color baseColor = label.color;
-        for (float t = 0f; t < duration; t += Time.deltaTime)
+        for (float t = 0f; t < time; t += Time.deltaTime)
         {
-            float k = t / duration;
+            float k = t / time;
             rt.anchoredPosition = start + Vector2.up * (riseDistance * (1f - (1f - k) * (1f - k)));
             rt.localScale = Vector3.one * (k < 0.15f ? Mathf.Lerp(0.6f, 1.15f, k / 0.15f) : Mathf.Lerp(1.15f, 1f, (k - 0.15f) / 0.85f));
             baseColor.a = k < 0.6f ? 1f : 1f - (k - 0.6f) / 0.4f;

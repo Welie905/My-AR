@@ -19,12 +19,14 @@ public class Bubble : MonoBehaviour
     [SerializeField] private bool isLostItem;      // 勾選 = 小學生遺失物（算進過關件數）
     [SerializeField] private int scoreValue = 10;
     [TextArea] [SerializeField] private string ecoFact;
+    [SerializeField] private string popMessage;    // 戳破時飄出的字，留空 = 「+分數」
     [SerializeField] private Sprite icon;          // 圖鑑格子顯示的圖，可留空（留空只顯示名稱）
 
     public string ItemName => itemName;
     public bool IsLostItem => isLostItem;
     public int ScoreValue => scoreValue;
     public string EcoFact => ecoFact;
+    public string PopMessage => popMessage;
     public Sprite Icon => icon;
 
     [Header("回饋")]

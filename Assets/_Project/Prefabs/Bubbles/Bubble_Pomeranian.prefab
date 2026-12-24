@@ -161,7 +161,8 @@ MonoBehaviour:
   itemName: "\u767D\u8272\u535A\u7F8E"
   isLostItem: 1
   scoreValue: 50
-  ecoFact: "\u7260\u4E0D\u662F\u5783\u573E\uFF0C\u53EA\u662F\u4E0B\u4F86\u73A9\u6C34\u7684\uFF01\u5E36\u72D7\u72D7\u5230\u6EAA\u908A\u8A18\u5F97\u727D\u597D\u727D\u7E69\uFF0C\u4E5F\u5225\u8B93\u7260\u559D\u6EAA\u6C34\u3002"
+  ecoFact: "\u54C8\u54C8\n\u5C41\u2197\u773C\u2198\u6D3E\u2197\u5C0D\u2198"
+  popMessage: "\u5C41\u2197\u773C\u2198\u6D3E\u2197\u5C0D\u2198"
   icon: {fileID: 21300000, guid: 7d5e15cabaeef4e4abfa3045c131ee3d, type: 3}
   popEffectPrefab: {fileID: 8797552446623297149, guid: 4d39d2c82f7ae5a499aac7a841a8222e, type: 3}
   popSound: {fileID: 8300000, guid: 79a2347da881fc044bff98125220561a, type: 3}
