@@ -18,7 +18,7 @@ public class RiverScene : MonoBehaviour
     }
 
     [SerializeField] private Camera arCamera;
-    [SerializeField] private int itemsToClean = 12;    // 撿到幾件時水完全變清
+    [SerializeField] private int itemsToClean = 36;    // 撿到幾件時水完全變清
     [SerializeField] private Renderer water;
     [SerializeField] private float fillTime = 1.6f;    // 水漫開要幾秒
     [SerializeField] private Part[] parts;
@@ -190,7 +190,8 @@ public class RiverScene : MonoBehaviour
     private void FaceCamera(Transform card)
     {
         Vector3 up = transform.up, away = card.position - arCamera.transform.position;
-        Vector3 flat = Vector3.ProjectOnPlane(away, up);
+        // 對齊看的方向而不是相機的位置，手機拿在正上方時才不會歪著站
+        Vector3 flat = Vector3.ProjectOnPlane(arCamera.transform.forward + arCamera.transform.up, up);
         if (flat.sqrMagnitude < 1e-6f) return;
         card.rotation = Quaternion.LookRotation(flat.normalized + Vector3.Project(away.normalized, up) * 0.55f, up);
     }

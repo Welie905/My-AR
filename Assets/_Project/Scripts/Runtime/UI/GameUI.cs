@@ -29,7 +29,9 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Text scoreText;
     [SerializeField] private Text lostItemsText;            // 「遺失物 1/2」，讓玩家知道離過關多近
     [SerializeField] private Graphic timerBox;              // 最後幾秒變色、跳動
-    [SerializeField] private Color timerWarningColor = new Color(0.91f, 0.36f, 0.36f);
+    [SerializeField] private Color timerWarningColor = new Color(1f, 0.784f, 0.239f); // 不用紅色：會跟 AR 的夕陽糊在一起
+    [SerializeField] private Color timerWarningInk = new Color(0.063f, 0.188f, 0.184f); // 警告時的數字與圖示
+    [SerializeField] private Graphic timerIcon;
     [SerializeField] private int warningSeconds = 10;
     [SerializeField] private GameObject countdownPanel;     // 「3、2、1、開始！」
     [SerializeField] private Text countdownText;
@@ -90,7 +92,8 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Button resultMenuButton;    // 左上「返回」：回首頁
 
     private readonly List<(Button button, UnityAction action)> bindings = new List<(Button, UnityAction)>();
-    private Color timerNormalColor;
+    private Color timerNormalColor, timerTextColor, timerIconColor;
+    private int scoreFontSize;
     private int lastBeep = -1;
     private int lastTick = -1;
     private float goShownUntil;
@@ -100,6 +103,9 @@ public class GameUI : MonoBehaviour
     private void Awake()
     {
         if (timerBox != null) timerNormalColor = timerBox.color;
+        if (timerText != null) timerTextColor = timerText.color;
+        if (timerIcon != null) timerIconColor = timerIcon.color;
+        if (resultScoreText != null) scoreFontSize = resultScoreText.fontSize;
     }
 
     private void OnEnable()
@@ -181,6 +187,8 @@ public class GameUI : MonoBehaviour
         int seconds = Mathf.CeilToInt(game.TimeLeft);
         if (timerText != null) timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
         bool warning = seconds <= warningSeconds && game.IsRunning;
+        if (timerText != null) timerText.color = warning ? timerWarningInk : timerTextColor;
+        if (timerIcon != null) timerIcon.color = warning ? timerWarningInk : timerIconColor;
         if (timerBox != null)
         {
             timerBox.color = warning ? timerWarningColor : timerNormalColor;
@@ -331,6 +339,8 @@ public class GameUI : MonoBehaviour
 
         float began = Time.unscaledTime, settled = Mathf.Max(landed, began + scoreCountUpTime);
         int finalScore = game.Score;
+        // 版面留了三位數的寬度；破千時字縮小，「分」才不會被白鷺鷥的嘴擋住
+        if (resultScoreText != null) resultScoreText.fontSize = scoreFontSize * 3 / Mathf.Max(3, finalScore.ToString().Length);
         for (float t = 0f; t < scoreCountUpTime && finalScore > 0; t += Time.deltaTime)
         {
             if (resultScoreText != null) resultScoreText.text = Mathf.RoundToInt(finalScore * (t / scoreCountUpTime)).ToString();

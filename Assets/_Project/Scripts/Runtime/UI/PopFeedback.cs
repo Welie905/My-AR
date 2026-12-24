@@ -15,6 +15,8 @@ public class PopFeedback : MonoBehaviour
     [SerializeField] private float riseDistance = 160f; // Canvas 單位
     [SerializeField] private float duration = 0.8f;
 
+    private const float PopScale = 1.15f; // 剛跳出來時最大的樣子
+
     private RectTransform canvasRect;
 
     private void OnEnable()
@@ -49,7 +51,7 @@ public class PopFeedback : MonoBehaviour
             time *= 2.5f; // 字比較多，留久一點才看得完
         }
         // 泡泡靠邊時把字往內推，不要被螢幕切掉
-        float room = Mathf.Max(0f, (canvasRect.rect.width - label.preferredWidth) * 0.5f - 20f);
+        float room = Mathf.Max(0f, (canvasRect.rect.width - label.preferredWidth * PopScale) * 0.5f - 30f);
         local.x = Mathf.Clamp(local.x, -room, room);
         StartCoroutine(Rise((RectTransform)label.transform, label, local, time));
     }
@@ -61,7 +63,7 @@ public class PopFeedback : MonoBehaviour
         {
             float k = t / time;
             rt.anchoredPosition = start + Vector2.up * (riseDistance * (1f - (1f - k) * (1f - k)));
-            rt.localScale = Vector3.one * (k < 0.15f ? Mathf.Lerp(0.6f, 1.15f, k / 0.15f) : Mathf.Lerp(1.15f, 1f, (k - 0.15f) / 0.85f));
+            rt.localScale = Vector3.one * (k < 0.15f ? Mathf.Lerp(0.6f, PopScale, k / 0.15f) : Mathf.Lerp(PopScale, 1f, (k - 0.15f) / 0.85f));
             baseColor.a = k < 0.6f ? 1f : 1f - (k - 0.6f) / 0.4f;
             label.color = baseColor;
             yield return null;

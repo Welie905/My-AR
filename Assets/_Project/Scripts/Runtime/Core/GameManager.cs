@@ -77,6 +77,7 @@ public class GameManager : MonoBehaviour
             return;
         }
         Instance = this;
+        Application.targetFrameRate = 60; // 手機不設定的話 Unity 只跑 30
     }
 
     private void OnDestroy()
