@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RiverWater
+  m_Shader: {fileID: 4800000, guid: 552898a0a19e2af4dafcfd064f1ee604, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Bed:
+        m_Texture: {fileID: 2800000, guid: d06c0460ee299064b8404b3575a11395, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FishTex:
+        m_Texture: {fileID: 2800000, guid: 3dea5f6e39e18914f8c40be70d19b829, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Ripples:
+        m_Texture: {fileID: 2800000, guid: 95ff6c85df148de44aca452acf96226e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Shape:
+        m_Texture: {fileID: 2800000, guid: 5dfbcecbdfd2fe34ab48bbc55f2ed984, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Clean: 1
+    - _Depth: 0.036
+    - _Reveal: 1
+    - _T: 0
+    m_Colors:
+    - _Clear: {r: 0.12199997, g: 0.541, b: 0.49, a: 1}
+    - _Mud: {r: 0.49, g: 0.43999997, b: 0.26999995, a: 1}
+    - _Paper: {r: 0.984, g: 0.97999996, b: 0.953, a: 1}
+    - _Scum: {r: 0.74, g: 0.68, b: 0.4699999, a: 1}
+    - _Sky: {r: 0.796, g: 0.902, b: 0.855, a: 1}
+    - _Sun: {r: 1, g: 0.35299996, b: 0.21199995, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
