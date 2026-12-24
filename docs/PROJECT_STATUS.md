@@ -5,6 +5,10 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（App 圖示）：
+  - 換成像素風白鷺鷥圖示，Android 的 18 個圖示格（Adaptive、Round、Legacy）都已填好；圖在 `Assets/_Project/Art/AppIcon/`，由 `Tools/make_app_icon.py` 產生（可用 `output/App圖示/App圖示_正方形_1024.png` 重做）。
+  - 圓角由手機系統裁切，所以會和同一支手機上的其他 App 一致；Android 7.1 沒有系統裁切，用已裁好圓角的版本。
+  - 驗證：已模擬圓角與圓形裁切；這台電腦的 Unity 沒有 Android 模組，尚未打包、尚未在手機上看過。
 - 2026-12-24（換頁水聲、設計素材包）：
   - 換頁動畫加上水聲 `water_wipe.wav`（earshot 合成，可自由使用），兩個場景的 `GameUI` 都已接好。
   - `output/` 新增給簡報與海報同仁的「設計風格手冊」PDF（19 頁，第 18 頁是掃描用的圖卡）與素材包 zip；由 `Tools/export_design_kit.py`、`Tools/make_design_guide.py` 產生。貼紙、3D 泡泡與遊戲畫面是在 Unity 內另外拍的，腳本不會重拍。
