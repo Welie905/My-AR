@@ -11583,6 +11583,8 @@ MonoBehaviour:
   passSound: {fileID: 8300000, guid: b78257dafd752674f9581c6abee1045c, type: 3}
   failSound: {fileID: 8300000, guid: d1b4f1cccb03f034f927080cc1b86bc6, type: 3}
   codexNewSound: {fileID: 8300000, guid: f4c0dcf4679909e4d814ce048d6f38fe, type: 3}
+  wipeSound: {fileID: 8300000, guid: 392c7b1d8bac2e14498271b99c6a0ada, type: 3}
+  wipeVolume: 0.5
   startButton: {fileID: 306567992}
   howToButton: {fileID: 365097420}
   menuQuitButton: {fileID: 2076671704}

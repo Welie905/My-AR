@@ -98,6 +98,18 @@
    "loop": false,
    "ok": true,
    "pitch": "G5"
+  },
+  {
+   "name": "water_wipe",
+   "file": "water_wipe.wav",
+   "files": [
+    "water_wipe.wav"
+   ],
+   "sound": "recipe: waves/sand + stream/brook + bubble/rise",
+   "dur_s": 1.03,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true
   }
  ]
 }

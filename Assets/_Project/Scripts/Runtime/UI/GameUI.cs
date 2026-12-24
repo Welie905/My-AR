@@ -58,6 +58,8 @@ public class GameUI : MonoBehaviour
     [SerializeField] private AudioClip passSound;
     [SerializeField] private AudioClip failSound;
     [SerializeField] private AudioClip codexNewSound;
+    [SerializeField] private AudioClip wipeSound;       // 換頁水聲，跟 ScreenWipe 的節奏一起漲退
+    [SerializeField, Range(0f, 1f)] private float wipeVolume = 0.5f;
 
     [Header("首頁按鈕")]
     [SerializeField] private Button startButton;
@@ -260,7 +262,13 @@ public class GameUI : MonoBehaviour
         }
         if (wipe.IsPlaying) return;
         game.SetPaused(true);
-        wipe.Play(forward, () => { change(); game.SetPaused(true); }, PauseIfCovered);
+        PlayWipe(forward, () => { change(); game.SetPaused(true); }, PauseIfCovered);
+    }
+
+    private void PlayWipe(bool forward, System.Action onCovered, System.Action onDone)
+    {
+        if (sfx != null && wipeSound != null) sfx.PlayOneShot(wipeSound, wipeVolume);
+        wipe.Play(forward, onCovered, onDone);
     }
 
     private void PauseIfCovered() => game.SetPaused(codexPanel != null && codexPanel.activeSelf);
@@ -271,7 +279,7 @@ public class GameUI : MonoBehaviour
         if (game.State == GameState.Result && wipe != null && !wipe.IsPlaying)
         {
             UpdateTimer(); // 水漲上來前先歸零，不要停在 00:01
-            wipe.Play(true, Refresh, null);
+            PlayWipe(true, Refresh, null);
         }
         else Refresh();
     }
