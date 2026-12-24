@@ -18,6 +18,7 @@ from fontTools.ttLib import TTFont
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "Assets", "_Project", "Art", "UI", "Art")
 FONT = os.path.join(ROOT, "Assets", "ThirdParty", "Fonts", "jf-openhuninn", "jf-openhuninn-2.1.ttf")
+CROP = ("Title", "Egret", "Reed", "Water")   # 首頁會動的零件：裁掉四周空白，並印出在原圖裡的位置，排版時照著放
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Google\Chrome\Application\chrome.exe"]
 
 INK, DEEP, MID, MIST, SUN, GOLD, PAPER = "#10302F", "#0E4F4C", "#1F8A7D", "#CBE6DA", "#FF5A36", "#FFC83D", "#FBFAF3"
@@ -64,38 +65,76 @@ def bubble(x, y, r, w=16, fill="#FFFFFF", o=.22):
             f'<path d="M{x - r * .52:.1f},{y - r * .12:.1f} A{r * .55:.1f},{r * .55:.1f} 0 0 1 {x - r * .05:.1f},{y - r * .54:.1f}" fill="none" stroke="{PAPER}" stroke-width="{w * .8:.1f}" stroke-linecap="round"/>')
 
 
+TITLE = (("Pao", "泡", 20, 350, .37, 44), ("Pao", "泡", 412, 350, .37, 44), ("Fa", "筏", 20, 750, .285, 22), ("Zi", "子", 304, 750, .285, 40), ("Xi", "溪", 588, 750, .285, 22))
+WATER = {"泡": ((1, 2, 5), ((205, 735, 92), (150, 470, 76), (180, 130, 118))), "溪": ((1, 2, 3), ((210, 735, 92), (155, 470, 76), (170, 110, 110)))}   # 要拿掉的筆畫、換上的泡泡（字形座標）
+
+
+def title_char(i):
+    _, c, x, y, k, bold = TITLE[i]
+    return 900, 860, f'<g transform="translate({x},{y}) scale({k},{-k})"><path d="{glyph(c, WATER.get(c, ((),))[0])}" fill="{INK}" stroke="{INK}" stroke-width="{bold}" stroke-linejoin="round"/></g>'
+
+
+def dot(x, y, r): return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{SUN}"/><circle cx="{x - r * .3:.1f}" cy="{y - r * .32:.1f}" r="{r * .24:.1f}" fill="{PAPER}"/>'
+def title_dots(i):
+    _, c, x, y, k, _ = TITLE[i]
+    return [(x + cx * k, y - cy * k, r * k) for cx, cy, r in WATER.get(c, ((), ()))[1]]
+
+
 def title():
-    def ch(c, x, y, s, drop=(), dots=(), bold=44):
-        body = f'<g transform="translate({x},{y}) scale({s},{-s})"><path d="{glyph(c, drop)}" fill="{INK}" stroke="{INK}" stroke-width="{bold}" stroke-linejoin="round"/></g>'
-        for cx, cy, r in dots:                    # 字形座標的水字旁位置
-            px, py = x + cx * s, y - cy * s
-            body += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{r * s:.1f}" fill="{SUN}"/><circle cx="{px - r * s * .3:.1f}" cy="{py - r * s * .32:.1f}" r="{r * s * .24:.1f}" fill="{PAPER}"/>'
-        return body
-    pao = ((205, 735, 92), (150, 470, 76), (180, 130, 118))
-    xi = ((210, 735, 92), (155, 470, 76), (170, 110, 110))
-    s = .37
-    return 900, 860, (ch("泡", 20, 350, s, (1, 2, 5), pao) + ch("泡", 20 + 392, 350, s, (1, 2, 5), pao)
-                      + ch("筏", 20, 750, .285, bold=22) + ch("子", 20 + 284, 750, .285, bold=40) + ch("溪", 20 + 568, 750, .285, (1, 2, 3), xi, 22))
+    return 900, 860, "".join(title_char(i)[2] + "".join(dot(*d) for d in title_dots(i)) for i in range(5))
 
 
 # ---------- 白鷺鷥 ----------
-def egret():
-    neck = [((400, 640), (250, 600), (215, 470), (330, 392)), ((330, 392), (436, 320), (420, 214), (318, 190))]
+# 拆成腳、身體、脖子、頭、頭羽，首頁由 EgretRig.cs 讓牠動；這裡的脖子和 EgretRig 的站立姿勢用同一組數字。
+NECK_BASE, NECK_LEN, NECK_REST = (396, 650), 600, (-161, -145, -121, -82, -49, -45, -71, -117, -162)
+EGRET = (940, 1260)
+
+
+def egret_legs():
     legs = "".join(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>'
                    for d in ("M540,790 L556,960 L528,1240", "M628,800 L668,950 L650,1240"))
-    knees = "".join(f'<circle cx="{x}" cy="{y}" r="13" fill="{INK}"/>' for x, y in ((556, 960), (668, 950)))
+    return *EGRET, legs + "".join(f'<circle cx="{x}" cy="{y}" r="13" fill="{INK}"/>' for x, y in ((556, 960), (668, 950)))
+
+
+def egret_body():
     body = f'<path d="M300,640 C300,520 455,490 600,556 C720,612 800,720 878,850 C770,842 690,850 600,836 C430,812 300,770 300,640 Z" fill="#FFFFFF"/>'
     under = f'<path d="M306,680 C330,772 450,812 600,836 C690,850 770,842 878,850 C856,814 834,780 810,748 C770,790 660,806 560,780 C450,752 350,740 306,680 Z" fill="{SHADE}"/>'
     wing = f'<path d="M455,600 C560,560 690,640 790,770 C680,770 560,760 500,712 C462,682 440,640 455,600 Z" fill="#FFFFFF"/>' + "".join(
         f'<path d="{d}" fill="none" stroke="{SHADE}" stroke-width="9" stroke-linecap="round"/>' for d in
         ("M470,636 C500,712 610,752 742,758", "M520,622 C566,684 660,716 748,730", "M584,618 C628,660 690,690 744,706"))
     plumes = "".join(taper([((640, 590), (740, 640), (820, 740 + k * 26), (900 - k * 14, 800 + k * 44))], 16, 2, "#FFFFFF") for k in range(3))
-    crest = "".join(taper([((345, 176), (420, 170), (470, 210 + k * 26), (500 - k * 22, 276 + k * 26))], 13, 2, "#FFFFFF") for k in range(2))
     chest = "".join(taper([((330 + k * 26, 640), (306 + k * 26, 700), (320 + k * 26, 745), (338 + k * 28, 800 - k * 8))], 18, 2, "#FFFFFF") for k in range(4))
-    head = '<path d="M372,178 C364,132 296,128 262,160 C246,176 236,196 232,206 C262,226 330,238 362,214 C374,204 376,192 372,178 Z" fill="#FFFFFF"/>'
-    beak = f'<path d="M262,170 C190,184 110,214 40,250 C120,240 200,232 268,222 Z" fill="{INK}"/><path d="M252,172 C274,164 292,170 298,186 C292,204 268,212 246,208 Z" fill="{GOLD}"/>'
-    eye = f'<circle cx="296" cy="172" r="13" fill="{GOLD}"/><circle cx="294" cy="172" r="7.5" fill="{INK}"/>'
-    return 940, 1260, legs + knees + plumes + body + under + wing + chest + taper(neck, 108, 60, "#FFFFFF") + crest + head + beak + eye
+    return *EGRET, plumes + body + under + wing + chest
+
+
+def egret_neck():
+    """固定長度、只改變彎曲：每段方向由 NECK_REST 內插。"""
+    n, (x, y), pts = 32, NECK_BASE, [NECK_BASE]
+    for i in range(n):
+        u = (i + .5) / n * (len(NECK_REST) - 1); k = int(u); a = math.radians(NECK_REST[k] + (NECK_REST[k + 1] - NECK_REST[k]) * (u - k))
+        x += math.cos(a) * NECK_LEN / n; y += math.sin(a) * NECK_LEN / n; pts.append((x, y))
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, n)]; dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy); t = i / n
+        w = next(wa + (wb - wa) * (t - a_) / (b_ - a_) for (a_, wa), (b_, wb) in (((0, 112), (.18, 76)), ((.18, 76), (.45, 56)), ((.45, 56), (1, 44))) if t <= b_) / 2
+        left.append((x - dy / l * w, y + dx / l * w)); right.append((x + dy / l * w, y - dx / l * w))
+    return *EGRET, f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in left + right[::-1])}" fill="#FFFFFF"/>'
+
+
+def egret_crest():
+    return *EGRET, "".join(taper([((345, 176), (420, 170), (470, 210 + k * 26), (500 - k * 22, 276 + k * 26))], 13, 2, "#FFFFFF") for k in range(2))
+
+
+def egret_head():
+    head = '<path d="M368,186 C362,142 300,136 266,162 C250,176 240,196 236,206 C262,222 324,232 354,214 C368,206 371,198 368,186 Z" fill="#FFFFFF"/>'
+    beak = f'<path d="M264,174 C190,190 104,216 30,246 C112,240 200,230 268,217 Z" fill="{INK}"/><path d="M252,175 C274,167 292,172 298,187 C292,203 268,210 248,206 Z" fill="{GOLD}"/>'
+    return *EGRET, head + beak + f'<circle cx="298" cy="174" r="12" fill="{GOLD}"/><circle cx="296" cy="174" r="7" fill="{INK}"/>'
+
+
+def egret_lid(): return *EGRET, f'<circle cx="298" cy="174" r="14" fill="#FFFFFF"/><path d="M286,174 Q297,184 309,174" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+
+
+def egret(): return *EGRET, "".join(f()[2] for f in (egret_legs, egret_body, egret_neck, egret_crest, egret_head))
 
 
 # ---------- 風景（左右可無限拼接，電腦寬螢幕也不會斷） ----------
@@ -107,45 +146,65 @@ def ridge(w, h, base, waves, fill):
 TAU = math.tau
 
 
-def hills():
+def hills(parked=True):
     w, h = 1600, 460
     s = ridge(w, h, 170, ((56, 1, .4), (30, 2, 1.7), (12, 5, .2)), FAR)
     # 高鐵高架橋：筏子溪旁就看得到
     s += f'<rect x="0" y="238" width="{w}" height="17" fill="{PAPER}"/><rect x="0" y="255" width="{w}" height="7" fill="{SHADE}"/>'
     for x in range(80, w, 200): s += f'<path d="M{x - 26},262 H{x + 26} L{x + 13},284 V{h} H{x - 13} V284 Z" fill="{PAPER}"/><path d="M{x + 5},284 H{x + 13} V{h} H{x + 5} Z" fill="{SHADE}"/>'
-    train = f'<path d="M240,236 V206 Q240,196 250,196 H760 C800,196 838,214 856,236 Z" fill="{PAPER}"/><path d="M240,226 H848 L856,236 H240 Z" fill="{SUN}"/>'
-    train += "".join(f'<rect x="{x}" y="205" width="22" height="11" rx="4" fill="{INK}"/>' for x in range(262, 750, 34)) + f'<path d="M786,204 C806,208 820,214 830,221 H786 Z" fill="{INK}"/>'
-    s += train + ridge(w, h, 372, ((26, 2, 2.1), (14, 3, .6), (7, 8, 1)), NEAR)
+    if parked: s += f'<g transform="translate(240,196)">{train(3)[2]}</g>'
+    return w, h, s + ridge(w, h, 372, ((26, 2, 2.1), (14, 3, .6), (7, 8, 1)), NEAR)
+
+
+def train(cars=6):
+    """高鐵：兩頭都是流線車頭，往右開。原點在左上，底邊貼橋面。"""
+    w, h, c = cars * 206, 40, 206
+    s = f'<path d="M0,40 C18,18 56,0 96,0 H{w - 96} C{w - 56},0 {w - 18},18 {w},40 Z" fill="{PAPER}"/><path d="M8,30 H{w - 8} L{w},40 H0 Z" fill="{SUN}"/>'
+    s += f'<path d="M30,25 C42,17 56,11 70,8 V25 Z" fill="{INK}"/><path d="M{w - 30},25 C{w - 42},17 {w - 56},11 {w - 70},8 V25 Z" fill="{INK}"/>'
+    for i in range(cars):
+        x0, x1 = i * c + (92 if i == 0 else 14), (i + 1) * c - (92 if i == cars - 1 else 14)
+        s += "".join(f'<rect x="{x}" y="9" width="20" height="11" rx="4" fill="{INK}"/>' for x in range(x0, x1 - 19, 32))
+        if i: s += f'<rect x="{i * c - 2}" y="0" width="4" height="40" fill="{SHADE}"/>'
     return w, h, s
 
 
-def water():
-    w, h = 1600, 900
-    s = ridge(w, h, 26, ((9, 6, 0), (5, 11, 1)), MID) + ridge(w, h, 150, ((13, 4, 1.2), (6, 9, 0)), "#176F68") + ridge(w, h, 330, ((15, 3, .3), (7, 8, 2)), DEEP)
-    for i in range(26):
-        x, y = rnd.randrange(60, w - 330), 60 + i * 11 + rnd.randrange(12); l = rnd.randrange(50, 190)
-        s += f'<path d="M{x},{y} q{l / 4:.0f},-9 {l / 2:.0f},0 t{l / 2:.0f},0" fill="none" stroke="{PAPER}" stroke-opacity="{.5 - i * .014:.2f}" stroke-width="6" stroke-linecap="round"/>'
+def water_layer(i):
+    w, h, r = 1600, 900, random.Random(20 + i)
+    base, waves, fill = ((26, ((9, 6, 0), (5, 11, 1)), MID), (150, ((13, 4, 1.2), (6, 9, 0)), "#176F68"), (330, ((15, 3, .3), (7, 8, 2)), DEEP))[i]
+    s = ridge(w, h, base, waves, fill)
+    for k in range((9, 13, 5)[i]):               # 水紋跟著自己那一層漂
+        x, y, l = 40 + int((k * .618 + i * .3) % 1 * (w - 270)), base + 34 + k * (8, 11, 14)[i] + r.randrange(8), r.randrange(60, 190)
+        s += f'<path d="M{x},{y} q{l / 4:.0f},-9 {l / 2:.0f},0 t{l / 2:.0f},0" fill="none" stroke="{PAPER}" stroke-opacity="{(.5, .38, .2)[i] - k * .012:.2f}" stroke-width="6" stroke-linecap="round"/>'
     return w, h, s
 
 
-def reeds():
+def water(): return 1600, 900, "".join(water_layer(i)[2] for i in range(3))
+
+
+REEDS = ((40, 330, 250, 60), (90, 210, 70, 20), (150, 470, 330, 90), (20, 90, 330, 0), (210, 560, 520, 110), (120, 300, 480, 40))
+
+
+def reeds(stalks=REEDS, leaves=True):
     """甜根子草（筏子溪秋冬的白色草浪）。"""
     w, h, s = 620, 1080, ""
-    for x0, tipx, tipy, bend in ((40, 330, 250, 60), (90, 210, 70, 20), (150, 470, 330, 90), (20, 90, 330, 0), (210, 560, 520, 110), (120, 300, 480, 40)):
+    for x0, tipx, tipy, bend in stalks:
         curve = ((x0, h), (x0 + bend * .3, h - (h - tipy) * .45), (x0 + (tipx - x0) * .4, tipy + 160), (tipx, tipy))
         s += taper([curve], 13, 5, "#2C7E6E")
         for i in range(46):                       # 花穗：沿莖往外一撮一撮
             t = .66 + .34 * i / 45; x, y = bez(curve, t); x2, y2 = bez(curve, min(t + .02, 1)); a = math.atan2(y2 - y, x2 - x) if t < .98 else a
             side = 1 if i % 2 else -1; l = 74 * math.sin(math.pi * min(1, (t - .62) / .42)) + 16; b = a + side * (.42 + .1 * (i % 3))
             s += taper([((x, y), (x + math.cos(b) * l * .4, y + math.sin(b) * l * .4), (x + math.cos(b) * l * .8, y + math.sin(b) * l * .8 + 6), (x + math.cos(b) * l, y + math.sin(b) * l + 16))], 13, 3, REED if i % 3 else REED2)
-    for x0, tx, ty in ((0, 170, 640), (60, 360, 700), (110, 30, 560), (180, 500, 800), (30, 250, 820)):
+    for x0, tx, ty in ((0, 170, 640), (60, 360, 700), (110, 30, 560), (180, 500, 800), (30, 250, 820)) if leaves else ():
         s += taper([((x0, h), (x0 + 10, h - 200), (x0 + (tx - x0) * .4, ty + 60), (tx, ty))], 26, 2, "#3B9A86")
     return w, h, s
 
 
 def sun(): return 700, 700, f'<circle cx="350" cy="350" r="346" fill="{SUN}"/>'
 def ripple(): return 460, 80, "".join(f'<ellipse cx="230" cy="40" rx="{r}" ry="{r * .15:.0f}" fill="none" stroke="{PAPER}" stroke-width="6" stroke-opacity="{o}"/>' for r, o in ((60, .9), (130, .6), (215, .35)))
-def float_bubble(): return 400, 400, bubble(200, 200, 186, 12, PAPER, .26) + f'<path d="M320,270 A130,130 0 0 1 262,322" fill="none" stroke="{PAPER}" stroke-width="10" stroke-linecap="round"/>'
+def ring(): return 440, 80, f'<ellipse cx="220" cy="40" rx="214" ry="35" fill="none" stroke="{PAPER}" stroke-width="7"/>'
+def glint(): return 420, 20, '<path d="M0,10 C90,0 330,0 420,10 C330,20 90,20 0,10 Z" fill="#fff"/>'
+def title_dot(): return 100, 100, dot(50, 50, 49)
+def float_bubble(o=.26): return 400, 400, bubble(200, 200, 186, 12, PAPER, o) + f'<path d="M320,270 A130,130 0 0 1 262,322" fill="none" stroke="{PAPER}" stroke-width="10" stroke-linecap="round"/>'
 
 def wipe_bubble():                               # 換頁時水裡的泡泡：深色底上半透明白會變灰，所以用實色
     return 400, 400, bubble(200, 200, 186, 12, "#1B7A70", 1) + f'<path d="M320,270 A130,130 0 0 1 262,322" fill="none" stroke="{PAPER}" stroke-width="10" stroke-linecap="round"/>'
@@ -220,6 +279,11 @@ def step3():
 
 ART = {"Title": (title, 1.2), "Egret": (egret, 1), "Hills": (hills, 1), "Water": (water, 1), "Reeds": (reeds, 1), "Sun": (sun, 1), "Ripple": (ripple, 1), "FloatBubble": (float_bubble, 1), "WipeBubble": (wipe_bubble, 1),
        "WaveEdge": (wave_edge, 1), "Pill": (pill, 1), "Card": (card, 1), "IconBack": (i_back, 1), "IconGo": (i_go, 1), "IconPause": (i_pause, 1), "IconClock": (i_clock, 1), "IconBag": (i_bag, 1),
+       **{f"Title{TITLE[i][0]}": (lambda i=i: title_char(i), 1.2) for i in (0, 2, 3, 4)}, "TitleDot": (title_dot, 1),
+       "EgretLegs": (egret_legs, 1), "EgretBody": (egret_body, 1), "EgretCrest": (egret_crest, 1), "EgretHead": (egret_head, 1), "EgretLid": (egret_lid, 1),
+       "HillsOnly": (lambda: hills(False), 1), "Train": (train, 1), **{f"Water{i + 1}": (lambda i=i: water_layer(i), 1) for i in range(3)}, "Ring": (ring, 1), "Glint": (glint, 1), "BubbleRim": (lambda: float_bubble(0), 1),   # 只有框和反光，疊在物品前面才不會讓物品褪色
+      
+       **{f"Reed{i + 1}": (lambda i=i: reeds(REEDS[i:i + 1], False), 1) for i in range(6)}, "ReedLeaves": (lambda: reeds((), True), 1),
        "Bracket": (bracket, 1), "Stamp": (stamp, 1), "Step1": (step1, 1), "Step2": (step2, 1), "Step3": (step3, 1)}
 
 
@@ -234,9 +298,13 @@ def render(name):
         subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={os.path.join(tmp, 'p')}", "--hide-scrollbars", "--default-background-color=00000000",
                         f"--window-size={max(W, 600)},{max(H, 600) + 200}", f"--screenshot={shot}", "file:///" + page.replace("\\", "/")], check=True, capture_output=True, timeout=60)
         from PIL import Image
-        img = Image.open(shot).convert("RGBA").crop((0, 0, W, H)); img.save(os.path.join(OUT, name + ".png"), optimize=True)
+        img = Image.open(shot).convert("RGBA").crop((0, 0, W, H)); box = (0, 0, W, H)
+        if name.startswith(CROP) and name not in ("Title", "Egret", "Reeds", "Water", "TitleDot"):
+            l, t, r, b = img.getbbox(); box = (max(l - 2, 0), max(t - 2, 0), min(r + 2, W), min(b + 2, H)); img = img.crop(box)
+            if name in ("Water1", "Water2"): img = img.crop((0, 0, W, 330)); box = (*box[:3], box[1] + 330)
+        img.save(os.path.join(OUT, name + ".png"), optimize=True)
     assert img.getbbox(), f"{name} 是空的"
-    return f"{name} {W}x{H}"
+    return f"{name} " + " ".join(f"{v / scale:.1f}" for v in (box[0], box[1], box[2] - box[0], box[3] - box[1]))
 
 
 if __name__ == "__main__":
