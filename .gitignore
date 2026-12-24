@@ -45,3 +45,4 @@ QCAR/
 output/泡泡筏子溪_設計素材包/
 # 本機 AI 工具（Unity MCP）設定
 ProjectSettings/Packages/com.unity.ai.assistant/
+*.apk
