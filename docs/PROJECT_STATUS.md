@@ -5,6 +5,14 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（v0.2.0，依實機遊玩影片修正）：
+  - 實機：能掃到圖卡，小溪、泡泡、圖鑑、結算都正常，錄影為每秒 30 格。
+  - 水全清由 12 件改為 36 件，整場都看得到水慢慢變乾淨。
+  - 最後 10 秒倒數改黃底深字；破千分時字縮小，「分」不再被白鷺鷥擋住。
+  - 博美的字靠近螢幕邊緣時不會被切掉。
+  - 河岸四角加寬，圖卡右下角不再露出來。
+  - 白鷺鷥改為對齊看的方向，手機拿在正上方時也站直。
+  - 手機目標改為每秒 60 格（`GameManager`），實際格數待實機確認。
 - 2026-12-24（打包 APK）：
   - 新增選單「泡泡筏子溪 → 打包 APK」（`Scripts/Editor/BuildApk.cs`），輸出到 `Builds/BubbleRiver.apk`，不進 Git。
   - 最低版本改為 Android 10（API 29），這是 Vuforia 的要求；只支援 64 位元 ARM 手機。
