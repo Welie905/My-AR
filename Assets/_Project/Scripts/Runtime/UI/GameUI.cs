@@ -60,6 +60,7 @@ public class GameUI : MonoBehaviour
     [SerializeField] private AudioClip codexNewSound;
     [SerializeField] private AudioClip wipeSound;       // 換頁水聲，跟 ScreenWipe 的節奏一起漲退
     [SerializeField, Range(0f, 1f)] private float wipeVolume = 0.5f;
+    [SerializeField] private AudioClip stickerSound;    // 結算貼紙貼上的聲音
 
     [Header("首頁按鈕")]
     [SerializeField] private Button startButton;
@@ -318,7 +319,7 @@ public class GameUI : MonoBehaviour
         if (resultHintText != null) resultHintText.text = game.Passed ? passHint : failHint;
         if (resultItemsText != null)
             resultItemsText.text = $"遺失物 {game.LostItemsFound} 件・廢棄物 {game.Collected.Count - game.LostItemsFound} 件";
-        ShowCollectedItems();
+        float landed = ShowCollectedItems();
         if (ecoFactText != null) ecoFactText.text = PickEcoFact();
         if (resultStamp != null) resultStamp.gameObject.SetActive(false);
 
@@ -329,6 +330,7 @@ public class GameUI : MonoBehaviour
             yield return null;
         }
         if (resultScoreText != null) resultScoreText.text = finalScore.ToString();
+        while (Time.unscaledTime < landed) yield return null; // 貼紙都貼好才宣布結果
         Play(game.Passed ? passSound : failSound);
 
         if (!game.Passed || resultStamp == null) yield break;
@@ -343,10 +345,10 @@ public class GameUI : MonoBehaviour
         resultRoutine = null;
     }
 
-    // 每種物品一張貼紙，右下角標數量。
-    private void ShowCollectedItems()
+    // 每種物品一張貼紙，右下角標數量，一張一張掉下來。種類少就放大，不要空一大塊。回傳最後一張落地的時間。
+    private float ShowCollectedItems()
     {
-        if (resultItemContainer == null || resultItemTemplate == null) return;
+        if (resultItemContainer == null || resultItemTemplate == null) return 0f;
         foreach (Transform child in resultItemContainer)
         {
             if (child.gameObject != resultItemTemplate) Destroy(child.gameObject);
@@ -360,13 +362,49 @@ public class GameUI : MonoBehaviour
             counts[item.Name] = count + 1;
             icons[item.Name] = item.Icon;
         }
+        if (counts.Count == 0) return 0f;
+        float scale = FitResultGrid(counts.Count), gap = Mathf.Min(0.18f, 1.5f / counts.Count), landed = 0f;
+        int dropped = 0;
         foreach (KeyValuePair<string, int> pair in counts)
         {
             GameObject slot = Instantiate(resultItemTemplate, resultItemContainer);
             slot.SetActive(true);
-            slot.transform.Find("Icon").GetComponent<Image>().sprite = icons[pair.Key];
-            slot.transform.Find("Count").GetComponent<Text>().text = $"×{pair.Value}";
+            Image icon = slot.transform.Find("Icon").GetComponent<Image>();
+            Text label = slot.transform.Find("Count").GetComponent<Text>();
+            icon.sprite = icons[pair.Key];
+            label.text = $"×{pair.Value}";
+            label.fontSize = Mathf.RoundToInt(label.fontSize * Mathf.Min(scale, 1.4f));
+            foreach (RectTransform part in new[] { icon.rectTransform, label.rectTransform })
+            {
+                part.sizeDelta *= scale;
+                part.anchoredPosition *= scale;
+            }
+            StickerDrop drop = slot.GetComponent<StickerDrop>();
+            if (drop != null) landed = drop.Drop(0.45f + dropped++ * gap, sfx, stickerSound); // 0.45 秒：等水波退掉
         }
+        return landed;
+    }
+
+    // 選一個讓貼紙最大的欄數，格子寬度平均分配。回傳貼紙要放大幾倍。
+    private float FitResultGrid(int kinds)
+    {
+        GridLayoutGroup grid = resultItemContainer.GetComponent<GridLayoutGroup>();
+        Vector2 area = resultItemContainer.rect.size, cell = ((RectTransform)resultItemTemplate.transform).rect.size;
+        const float maxScale = 1.9f;
+        float best = 0f;
+        for (int columns = 1; columns <= kinds; columns++)
+        {
+            int rows = Mathf.CeilToInt(kinds / (float)columns);
+            float width = (area.x - grid.spacing.x * (columns - 1)) / columns;
+            float height = (area.y - grid.spacing.y * (rows - 1)) / rows;
+            float scale = Mathf.Min(maxScale, width / cell.x, height / cell.y);
+            if (scale <= best) continue;
+            best = scale;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = columns;
+            grid.cellSize = new Vector2(width, cell.y * scale);
+        }
+        return best;
     }
 
     // 從這次撿到的東西挑一則小知識，其他的可以在圖鑑看。

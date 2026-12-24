@@ -21,9 +21,27 @@ public class CodexUI : MonoBehaviour
     [SerializeField] private Color lockedColor = new Color(0.03f, 0.2f, 0.19f, 0.45f); // 還沒收集到的剪影顏色
     [SerializeField] private Button detailCloseButton;
 
+    [SerializeField] private AudioSource sfx;            // 可留空
+    [SerializeField] private AudioClip flipSound;        // 第一次收集到的物品翻成貼紙的聲音
     [SerializeField] private float minSlotHeight = 290f; // 格子最矮多高；一頁放得下時會自動長高，剛好填滿整頁，放不下才捲動
 
+    private const float FlipTime = 0.5f;
+
+    // 等著從剪影翻成貼紙的格子
+    private class Reveal
+    {
+        public Image Icon;
+        public Text Label;
+        public string Name;
+        public UIBurst Burst;
+        public float At;
+        public bool Started, Turned;
+    }
+
     private readonly List<Button> slots = new List<Button>();
+    private readonly List<Reveal> reveals = new List<Reveal>();
+    private readonly HashSet<string> seen = new HashSet<string>(); // 已經翻開過的，再打開圖鑑時直接顯示
+    private int found;
 
     private void OnEnable()
     {
@@ -47,6 +65,7 @@ public class CodexUI : MonoBehaviour
     // 安全區域、手機螢幕比例都會改變一頁的高度，所以排版後再算；數值沒變時 Grid 不會重排。
     private void LateUpdate()
     {
+        for (int i = reveals.Count - 1; i >= 0; i--) if (Flip(reveals[i])) reveals.RemoveAt(i);
         GridLayoutGroup grid = slotContainer.GetComponent<GridLayoutGroup>();
         int rows = Mathf.CeilToInt(slots.Count / (float)grid.constraintCount);
         if (rows == 0) return;
@@ -58,14 +77,18 @@ public class CodexUI : MonoBehaviour
     private void Rebuild()
     {
         ClearSlots();
-        int found = 0;
+        found = 0;
         foreach (Bubble entry in entries)
         {
             if (entry == null) continue;
             int count = game.DiscoveredCount(entry.ItemName);
             Button slot = Instantiate(slotTemplate, slotContainer);
             slot.gameObject.SetActive(true);
-            slot.GetComponentInChildren<Text>().text = count > 0 ? $"{entry.ItemName} ×{count}" : "？";
+            Text label = slot.GetComponentInChildren<Text>();
+            string title = $"{entry.ItemName} ×{count}";
+            bool isNew = count > 0 && entry.Icon != null && seen.Add(entry.ItemName); // 第一次看到：先放剪影，等一下翻開
+            bool open = count > 0 && !isNew;
+            label.text = open ? title : "？";
 
             Transform iconTransform = slot.transform.Find("Icon");
             if (iconTransform != null)
@@ -73,17 +96,56 @@ public class CodexUI : MonoBehaviour
                 Image icon = iconTransform.GetComponent<Image>();
                 icon.sprite = entry.Icon;
                 icon.enabled = entry.Icon != null;
-                icon.color = count > 0 ? Color.white : lockedColor;
+                icon.color = open ? Color.white : lockedColor;
                 iconTransform.localRotation = Quaternion.Euler(0f, 0f, (slots.Count * 2 % 5 - 2) * 3f); // 像手貼的，每張歪一點點
+                if (isNew)
+                {
+                    reveals.Add(new Reveal
+                    {
+                        Icon = icon, Label = label, Name = title, Burst = slot.GetComponentInChildren<UIBurst>(),
+                        At = Time.unscaledTime + 0.55f + reveals.Count * 0.32f // 等水波退掉，再一張一張翻
+                    });
+                }
             }
 
             slot.interactable = count > 0;
             Bubble captured = entry;
             slot.onClick.AddListener(() => ShowDetail(captured, count));
             slots.Add(slot);
-            if (count > 0) found++;
+            if (open) found++;
         }
+        ShowProgress();
+    }
+
+    private void ShowProgress()
+    {
         if (progressText != null) progressText.text = $"{found} / {slots.Count}";
+    }
+
+    // 翻面：壓扁成一條線時換成彩色貼紙，再展開。翻完回傳 true。
+    private bool Flip(Reveal r)
+    {
+        float k = (Time.unscaledTime - r.At) / FlipTime;
+        if (k < 0f) return false;
+        if (!r.Started)
+        {
+            r.Started = true;
+            if (sfx != null && flipSound != null) sfx.PlayOneShot(flipSound);
+        }
+        if (!r.Turned && k >= 0.4f)
+        {
+            r.Turned = true;
+            r.Icon.color = Color.white;
+            r.Label.text = r.Name;
+            if (r.Burst != null) r.Burst.Play();
+            found++;
+            ShowProgress();
+        }
+        k = Mathf.Clamp01(k);
+        float width = k < 0.4f ? Mathf.Cos(k / 0.4f * Mathf.PI * 0.5f) : Mathf.Sin((k - 0.4f) / 0.6f * Mathf.PI * 0.5f);
+        float size = 1f + 0.28f * Mathf.Sin(k * Mathf.PI);
+        r.Icon.transform.localScale = new Vector3(width * size, size, 1f);
+        return k >= 1f;
     }
 
     // 格子是動態產生的，銷毀時一起移除監聽。
@@ -96,6 +158,7 @@ public class CodexUI : MonoBehaviour
             Destroy(slot.gameObject);
         }
         slots.Clear();
+        reveals.Clear();
     }
 
     private void ShowDetail(Bubble entry, int count)
