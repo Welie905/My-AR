@@ -16,6 +16,8 @@ public class CodexUI : MonoBehaviour
     [SerializeField] private Text detailText;
     [SerializeField] private Button detailCloseButton;
 
+    [SerializeField] private float minSlotHeight = 290f; // 格子最矮多高；一頁放得下時會自動長高，剛好填滿整頁，放不下才捲動
+
     private readonly List<Button> slots = new List<Button>();
 
     private void OnEnable()
@@ -35,6 +37,17 @@ public class CodexUI : MonoBehaviour
     {
         if (detailCloseButton != null) detailCloseButton.onClick.RemoveListener(CloseDetail);
         ClearSlots();
+    }
+
+    // 安全區域、手機螢幕比例都會改變一頁的高度，所以排版後再算；數值沒變時 Grid 不會重排。
+    private void LateUpdate()
+    {
+        GridLayoutGroup grid = slotContainer.GetComponent<GridLayoutGroup>();
+        int rows = Mathf.CeilToInt(slots.Count / (float)grid.constraintCount);
+        if (rows == 0) return;
+        float pageHeight = ((RectTransform)slotContainer.parent).rect.height;
+        float slotHeight = (pageHeight - grid.padding.vertical - grid.spacing.y * (rows - 1)) / rows;
+        grid.cellSize = new Vector2(grid.cellSize.x, Mathf.Max(minSlotHeight, Mathf.Floor(slotHeight)));
     }
 
     private void Rebuild()
