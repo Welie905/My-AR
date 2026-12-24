@@ -16,6 +16,7 @@ COLORS = {
     "Gold": (.95, .75, .25), "Yellow": (1, .8, .1), "Bottle": (.35, .75, .95), "White": (.96, .96, .92),
     "Dark": (.13, .15, .2), "Brown": (.5, .27, .13), "Wood": (.95, .78, .55), "Red": (.9, .25, .25),
     "Metal": (.72, .76, .8), "Green": (.3, .7, .4), "Tea": (.82, .6, .4), "Orange": (1, .55, .15),
+    "Glass": (.2, .55, .35), "Pink": (.95, .55, .6), "Fur": (.9, .89, .87),
 }
 
 
@@ -39,6 +40,11 @@ def rot(faces, axis, deg):
 
 def move(faces, x=0, y=0, z=0):
     return [[(p[0] + x, p[1] + y, p[2] + z) for p in fc] for fc in faces]
+
+
+class Soft(list):
+    """毛的面：打光方向沿用底下的橢圓球 (中心, 半徑)，看起來柔軟而不是一根根刺。"""
+    def __init__(self, pts, ball): super().__init__(pts); self.ball = ball
 
 
 # ---------- 造型（面的頂點順序以外側為正） ----------
@@ -225,6 +231,157 @@ def key():
     return p
 
 
+def scale(faces, x, y, z): return [[(p[0] * x, p[1] * y, p[2] * z) for p in f] for f in faces]
+def blob(x, y, z, rx, ry, rz, n=16): return move(scale(sphere(1, n), rx, ry, rz), x, y, z)
+
+
+def tube(path, r, n=8):
+    """沿任意路徑的圓管。r 可為每個點的半徑清單（尾端 0 = 尖的）。"""
+    rings = []
+    for i, p in enumerate(path):
+        t = norm(sub(path[min(i + 1, len(path) - 1)], path[max(i - 1, 0)]))
+        u = norm(cross((0, 1, 0) if abs(t[1]) < .9 else (1, 0, 0), t)); v = cross(t, u)
+        w = r[i] if isinstance(r, list) else r
+        rings.append([tuple(p[c] + w * (math.cos(TAU * k / n) * u[c] + math.sin(TAU * k / n) * v[c]) for c in range(3)) for k in range(n)])
+    return [[lo[k], lo[(k + 1) % n], hi[(k + 1) % n], hi[k]] for lo, hi in zip(rings, rings[1:]) for k in range(n)] + [rings[0][::-1], rings[-1]]
+
+
+def loft(layers):
+    """由下往上疊的外形（XZ 平面、點數相同），[(outline, y)]。"""
+    rings = [[(x, y, z) for x, z in o] for o, y in layers]; n = len(rings[0])
+    return [[lo[k], hi[k], hi[(k + 1) % n], lo[(k + 1) % n]] for lo, hi in zip(rings, rings[1:]) for k in range(n)] + [rings[-1][::-1], rings[0]]
+
+
+def bag():
+    lump = lambda r, s: (lambda a: r * (1 + .05 * math.sin(5 * a + s) + .035 * math.sin(11 * a - 2 * s)))
+    rim = lambda d: (lambda a: .06 + d + .13 * math.cos(a) ** 4)   # 袋口中間低、兩側高，接到提把
+    prof = [(-.36, 0), (-.365, lump(.1, 0)), (-.33, lump(.19, .3)), (-.24, lump(.235, .7)), (-.1, lump(.235, 1.2)), (.02, lump(.22, 1.6)), (rim(0), lump(.2, 1.8)), (rim(-.02), .17), (-.05, 0)]
+    flat = lambda f: scale(f, 1, .62, 1)
+    band = lambda z, h: flat(lathe([(z, lump(.225, 1)), (z + .002, lump(.2415, 1.1)), (z + h, lump(.2415, 1.1)), (z + h + .002, lump(.225, 1.1))], 44))
+    loops = []
+    for s in (-1, 1):
+        loops += tube([(s * .187, 0, .08)] + [(s * .145 + s * .042 * math.cos(math.pi * t / 10), 0, .14 + .22 * math.sin(math.pi * t / 10) ** .6) for t in range(11)] + [(s * .103, 0, .03)], .021, 10)
+    return {"White": flat(lathe(prof, 44)) + loops, "Red": band(-.15, .05) + band(-.075, .015)}
+
+
+def glass_bottle():
+    body = [(-.4, 0), (-.41, .07), (-.4, .098), (-.38, .105), (.03, .105), (.08, .098), (.13, .074), (.18, .05), (.23, .041), (.33, .038), (.335, .047), (.36, .047), (.365, .038), (.38, .036)]
+    teeth = lambda a: .049 + .003 * math.cos(16 * a)
+    return {"Glass": lathe(body, 36), "Gold": lathe([(.366, teeth), (.392, .045), (.4, .034), (.4, 0)], 64),
+            "Wood": lathe([(-.27, .104), (-.27, .108), (-.02, .108), (-.02, .104)], 36),
+            "Brown": lathe([(-.165, .107), (-.165, .11), (-.125, .11), (-.125, .107)], 36) + lathe([(.24, .04), (.24, .0425), (.3, .041), (.3, .038)], 36)}
+
+
+def flip_flop():
+    def foot(g):                                  # 兩個圓的外切輪廓：前掌寬、腳跟窄
+        k = 14; top, bot = .135 + g, .1 + g
+        return [(top * math.cos(math.pi * i / k), .2 + top * math.sin(math.pi * i / k)) for i in range(k + 1)] + [(bot * math.cos(math.pi + math.pi * i / k), -.24 + bot * math.sin(math.pi + math.pi * i / k)) for i in range(k + 1)]
+    strap = lambda s: tube([(0, .03 + .06 * math.sin(math.pi * min(t, .8)), .21) if t == 0 else (s * .115 * t ** .8, .02 + .085 * math.sin(math.pi * (.25 + .75 * t)), .21 - .25 * t) for t in (i / 10 for i in range(11))], .017, 10)
+    turn = lambda f: rot(f, "y", 18)
+    dots = []
+    for z in range(5): dots += slab(rect(.12, .008, 0, -.1 - .04 * z), .018, .024, .001)
+    return {"Bottle": turn(slab(foot(0), -.045, -.005, .008)), "Yellow": turn(slab(foot(-.004), -.005, .02, .006)),
+            "Red": turn(strap(1) + strap(-1) + blob(0, .06, .21, .024, .05, .024)), "Orange": turn(dots)}
+
+
+def tire():
+    up = lambda f: rot(f, "x", -90)
+    tread = lambda a: .385 if math.cos(26 * a) > -.3 else .366
+    wall = [(-.07, .205), (-.105, .235), (-.112, .3), (-.1, .35), (-.08, tread), (-.012, tread), (-.012, .362), (.012, .362), (.012, tread), (.08, tread), (.1, .35), (.112, .3), (.105, .235), (.07, .205), (-.07, .205)]
+    ring = lambda a, b: lathe([(.1, a), (.1145, a), (.1145, b), (.1, b)], 48)
+    mud = [f for a in (.5, .75, 2.9, 4.4, 4.62) for f in blob(.29 * math.cos(a), .1, .29 * math.sin(a), .035, .02, .028, 10)]
+    return {"Dark": up(lathe(wall, 156)), "Metal": up(ring(.318, .308) + ring(.25, .236)), "Brown": mud}
+
+
+def battery():
+    r = .13
+    plus = slab(rect(.075, .02, 0, .2), .11, .1335, .001) + slab(rect(.02, .075, 0, .2), .11, .134, .001)
+    bolt = slab([(.012, .02), (-.04, -.09), (.0, -.09)], .11, .1335, .001) + slab([(-.012, -.18), (.04, -.07), (.0, -.07)], .11, .1335, .001)
+    return {"Dark": lathe([(-.34, r - .012), (-.33, r), (.09, r)], 40), "Gold": lathe([(.09, r), (.33, r), (.34, r - .012)], 40),
+            "Metal": lathe([(-.345, 0), (-.345, .1), (-.34, .118)], 40) + lathe([(.34, .118), (.343, .05), (.375, .046), (.38, .04), (.38, 0)], 40),
+            "White": plus + lathe([(.082, r - .002), (.082, r + .002), (.098, r + .002), (.098, r - .002)], 40), "Yellow": bolt}
+
+
+def mask():
+    def y(x, z):                                  # 中間鼓起、三道摺
+        fold = ((z + .135) / .27 * 4) % 1
+        return .085 * (1 - (x / .23) ** 2) * (1 - (z / .24) ** 2) + .012 * fold * (abs(z) < .13)
+    def sheet(w, h, t, nx=16, nz=33, z0=0, lift=0):
+        g = [[(w * (i / nx - .5), z0 + h * (j / nz - .5)) for j in range(nz + 1)] for i in range(nx + 1)]
+        top = [[(a, y(a, b) + t / 2 + lift, b) for a, b in col] for col in g]; bot = [[(a, y(a, b) - t / 2 + lift, b) for a, b in col] for col in g]
+        fs = [[top[i][j], top[i][j + 1], top[i + 1][j + 1], top[i + 1][j]] for i in range(nx) for j in range(nz)]
+        fs += [[bot[i][j], bot[i + 1][j], bot[i + 1][j + 1], bot[i][j + 1]] for i in range(nx) for j in range(nz)]
+        for j in range(nz):
+            fs += [[bot[0][j], bot[0][j + 1], top[0][j + 1], top[0][j]], [bot[nx][j], top[nx][j], top[nx][j + 1], bot[nx][j + 1]]]
+        for i in range(nx):
+            fs += [[bot[i][0], top[i][0], top[i + 1][0], bot[i + 1][0]], [bot[i][nz], bot[i + 1][nz], top[i + 1][nz], top[i][nz]]]
+        return fs
+    loops = []
+    for s in (-1, 1): loops += tube([(s * (.215 + .16 * math.sin(math.pi * t / 14) ** .8), -.05 * math.sin(math.pi * t / 14), .115 * math.cos(math.pi * t / 14)) for t in range(15)], .011, 8)
+    hems = sheet(.462, .024, .02, 16, 2, .137, .004) + sheet(.462, .024, .02, 16, 2, -.137, .004)
+    for s in (-1, 1): hems += slab(rect(.026, .29, s * .224), -.008, .02, .004)
+    return {"Bottle": sheet(.45, .28, .012), "White": hems + loops}
+
+
+def lunch_box():
+    rr = lambda g: round_rect(.56 + g, .4 + g, .06 + g / 3, 5)
+    body = loft([(rr(-.12), -.15), (rr(-.1), -.155 + .012), (rr(-.02), .03), (rr(-.02), .04)])
+    lid = loft([(rr(.01), .03), (rr(.02), .038), (rr(.02), .055), (rr(-.01), .065), (rr(-.05), .068), (rr(-.07), .1), (rr(-.09), .108)])
+    sticks = []
+    for d in (-.016, .016): sticks += move(rot(lathe([(-.3, 0), (-.3, .008), (.3, .013), (.3, 0)], 10), "y", 62), 0, .131, d * 1.4)
+    sleeve = move(rot(slab(rect(.075, .16), .115, .149, .004), "y", 62), -.09, 0, -.045)
+    bandz = slab(rect(.03, .43, .16), .02, .113, .004)
+    return {"Wood": body + sticks, "White": lid, "Red": bandz, "Green": sleeve}
+
+
+def duck():
+    at = lambda c, d, r: tuple(c[i] + norm(d)[i] * r for i in range(3))
+    head = (.09, .02, .15)
+    eye, shine = at(head, (.45, .82, .3), .143), at(head, (.5, .86, .4), .167)
+    tail = tube([(-.2, 0, -.08), (-.27, 0, -.02), (-.335, 0, .06), (-.35, 0, .1)], [.1, .075, .03, 0], 14)
+    return {"Yellow": blob(-.03, 0, -.13, .27, .2, .17, 28) + blob(*head, .15, .15, .15, 26) + tail + blob(-.07, .165, -.11, .13, .055, .085, 20),
+            "Orange": blob(.255, .035, .135, .085, .075, .028, 18) + blob(.24, .03, .105, .065, .06, .022, 16),
+            "Dark": blob(*eye, .026, .02, .03, 14), "White": blob(*shine, .009, .007, .009, 8)}
+
+
+def pomeranian():
+    """白色博美（彩蛋）：正面坐姿，毛是一撮一撮的小尖錐。"""
+    p = defaultdict(list)
+    golden = math.pi * (3 - math.sqrt(5))
+
+    def fluff(c, rad, count, length, width, comb, keep=lambda n: True):
+        for i in range(count):
+            h = 1 - 2 * (i + .5) / count; q = math.sqrt(1 - h * h)
+            n = (q * math.cos(golden * i), q * math.sin(golden * i), h)
+            if n[1] < -.45 or not keep(n): continue
+            base = tuple(c[k] + rad[k] * n[k] * .9 for k in range(3))
+            d = norm(tuple(n[k] + comb[k] for k in range(3))); l = length * (.8 + .4 * ((i * 7) % 10) / 10)
+            mid = tuple(base[k] + d[k] * l * .5 for k in range(3))
+            tip = tuple(base[k] + (d[k] + comb[k] * .5) * l for k in range(3))
+            p["Fur"].extend(Soft(f, (c, rad)) for f in tube([base, mid, tip], [width, width * .8, 0], 6))
+
+    head, body = (0, .03, .12), (0, -.02, -.17)
+    p["Fur"] += blob(*head, .195, .165, .17, 28) + blob(*body, .185, .155, .19, 24)
+    fluff((.18, -.09, 0), (.1, .08, .14), 60, .055, .036, (.3, 0, .6))                                     # 尾巴
+    fluff(body, (.19, .155, .19), 200, .055, .038, (0, 0, -.9))
+    fluff((0, .06, -.07), (.16, .13, .1), 90, .06, .038, (0, .1, -1))                                       # 胸前的鬃毛
+    fluff(head, (.2, .165, .175), 260, .05, .036, (0, -.5, -.1), lambda n: not (n[1] > .62 and abs(n[0]) < .62 and n[2] < .5))
+    for s in (-1, 1):
+        p["Fur"] += tube([(s * .098, .05, .23), (s * .118, .055, .29), (s * .13, .055, .325), (s * .134, .055, .342)], [.062, .046, .024, 0], 14)
+        p["Pink"] += tube([(s * .102, .094, .262), (s * .118, .089, .293), (s * .128, .073, .322)], [.024, .018, 0], 10)
+        p["Dark"] += blob(s * .073, .178, .145, .027, .02, .03, 16)
+        p["White"] += blob(s * .073 + .009, .197, .156, .008, .006, .008, 8)
+        p["Fur"] += blob(s * .034, .2, .068, .044, .04, .034, 16)                                              # 嘴邊肉
+        p["Fur"] += blob(s * .085, .14, -.335, .055, .07, .045, 16)                                            # 前腳
+        p["Dark"] += tube([(0, .247, .078), (s * .014, .247, .056), (s * .036, .24, .05), (s * .056, .222, .062)], .0048, 6)   # 微笑
+        p["Pink"] += blob(s * .105, .168, .085, .022, .012, .013, 10)                                          # 腮紅
+        for t in (-.02, .02): p["Dark"] += tube([(s * .085 + t, .2, -.32), (s * .085 + t, .207, -.345)], .0035, 5)
+    p["Fur"] += blob(0, .165, .085, .085, .055, .06, 18)
+    p["Pink"] += blob(0, .222, .03, .022, .016, .03, 14)                                                       # 舌頭
+    p["Dark"] += blob(0, .243, .094, .025, .018, .019, 14)                                                     # 鼻子
+    return p
+
+
 # ---------- 輸出 ----------
 def smooth_normals(faces, limit=math.cos(math.radians(38))):
     fn, near = [], defaultdict(list)
@@ -237,6 +394,10 @@ def smooth_normals(faces, limit=math.cos(math.radians(38))):
         for p in {kk(q) for q in f}: near[p].append(i)
     out = []
     for i, f in enumerate(faces):
+        if isinstance(f, Soft):
+            c, q = f.ball
+            u = norm(fn[i])                       # 混一點面自己的方向，才看得出一撮一撮
+            out.append([norm(tuple(norm(tuple((p[j] - c[j]) / q[j] ** 2 for j in range(3)))[k] + .3 * u[k] for k in range(3))) for p in f]); continue
         u, row = norm(fn[i]), []
         for p in f:
             s = (0, 0, 0)
@@ -251,7 +412,8 @@ def write(name, parts):
     lines, vi, ni, tris, far = ["mtllib Items.mtl", f"o {name}"], {}, {}, 0, 0
     body = []
     for mat, faces in parts.items():
-        faces = [[p for k, p in enumerate(f) if max(abs(c) for c in sub(p, f[k - 1])) > 1e-6] for f in faces]
+        clean = lambda f: [p for k, p in enumerate(f) if max(abs(c) for c in sub(p, f[k - 1])) > 1e-6]
+        faces = [Soft(clean(f), f.ball) if isinstance(f, Soft) else clean(f) for f in faces]
         faces = [f for f in faces if len(f) > 2]
         body += [f"g {name}_{mat}", f"usemtl {mat}"]
         for f, ns in zip(faces, smooth_normals(faces)):
@@ -273,5 +435,7 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "Items.mtl"), "w", newline="\n") as fh:
         for m, c in COLORS.items(): fh.write("newmtl %s\nKd %.3f %.3f %.3f\n\n" % (m, *c))
-    for name, build in (("PlasticBottle", bottle), ("Pencil", pencil), ("OldWatch", watch), ("SodaCan", can), ("DrinkCup", cup), ("Key", key)):
+    for name, build in (("PlasticBottle", bottle), ("Pencil", pencil), ("OldWatch", watch), ("SodaCan", can), ("DrinkCup", cup), ("Key", key),
+                        ("PlasticBag", bag), ("GlassBottle", glass_bottle), ("LunchBox", lunch_box), ("FaceMask", mask), ("Battery", battery),
+                        ("Tire", tire), ("FlipFlop", flip_flop), ("RubberDuck", duck), ("Pomeranian", pomeranian)):
         write(name, build())
