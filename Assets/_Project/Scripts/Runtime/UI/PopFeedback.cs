@@ -44,6 +44,8 @@ public class PopFeedback : MonoBehaviour
         if (!string.IsNullOrEmpty(bubble.PopMessage))
         {
             label.text = $"+{bubble.ScoreValue}\n{bubble.PopMessage}";
+            label.verticalOverflow = VerticalWrapMode.Overflow; // 範本框只放得下一行「+50」，不放寬的話第二行會被切掉或折行
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
             time *= 2.5f; // 字比較多，留久一點才看得完
         }
         // 泡泡靠邊時把字往內推，不要被螢幕切掉
