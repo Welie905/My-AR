@@ -33,14 +33,14 @@ public class CodexUI : MonoBehaviour
             enabled = false;
             return;
         }
-        if (detailCloseButton != null) detailCloseButton.onClick.AddListener(CloseDetail);
+        if (detailCloseButton != null) detailCloseButton.onClick.AddListener(SlideDetailAway);
         CloseDetail();
         Rebuild();
     }
 
     private void OnDisable()
     {
-        if (detailCloseButton != null) detailCloseButton.onClick.RemoveListener(CloseDetail);
+        if (detailCloseButton != null) detailCloseButton.onClick.RemoveListener(SlideDetailAway);
         ClearSlots();
     }
 
@@ -107,6 +107,11 @@ public class CodexUI : MonoBehaviour
         if (detailMetaText != null) detailMetaText.text = $"{kind}・已收集 {count} 個";
         if (detailIcon != null) detailIcon.sprite = entry.Icon;
         detailPanel.SetActive(true);
+    }
+
+    private void SlideDetailAway()
+    {
+        if (detailPanel != null) UIMotion.Close(detailPanel);
     }
 
     private void CloseDetail()

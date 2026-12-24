@@ -147,6 +147,9 @@ def sun(): return 700, 700, f'<circle cx="350" cy="350" r="346" fill="{SUN}"/>'
 def ripple(): return 460, 80, "".join(f'<ellipse cx="230" cy="40" rx="{r}" ry="{r * .15:.0f}" fill="none" stroke="{PAPER}" stroke-width="6" stroke-opacity="{o}"/>' for r, o in ((60, .9), (130, .6), (215, .35)))
 def float_bubble(): return 400, 400, bubble(200, 200, 186, 12, PAPER, .26) + f'<path d="M320,270 A130,130 0 0 1 262,322" fill="none" stroke="{PAPER}" stroke-width="10" stroke-linecap="round"/>'
 
+def wipe_bubble():                               # 換頁時水裡的泡泡：深色底上半透明白會變灰，所以用實色
+    return 400, 400, bubble(200, 200, 186, 12, "#1B7A70", 1) + f'<path d="M320,270 A130,130 0 0 1 262,322" fill="none" stroke="{PAPER}" stroke-width="10" stroke-linecap="round"/>'
+
 
 # ---------- 介面零件（白色，Unity 裡再上色） ----------
 def wave_edge():
@@ -215,7 +218,7 @@ def step3():
     return 460, 460, s + f'<g transform="translate(226,214) rotate(14) scale(.4)"><circle cx="250" cy="250" r="244" fill="{PAPER}"/>{st}</g>'
 
 
-ART = {"Title": (title, 1.2), "Egret": (egret, 1), "Hills": (hills, 1), "Water": (water, 1), "Reeds": (reeds, 1), "Sun": (sun, 1), "Ripple": (ripple, 1), "FloatBubble": (float_bubble, 1),
+ART = {"Title": (title, 1.2), "Egret": (egret, 1), "Hills": (hills, 1), "Water": (water, 1), "Reeds": (reeds, 1), "Sun": (sun, 1), "Ripple": (ripple, 1), "FloatBubble": (float_bubble, 1), "WipeBubble": (wipe_bubble, 1),
        "WaveEdge": (wave_edge, 1), "Pill": (pill, 1), "Card": (card, 1), "IconBack": (i_back, 1), "IconGo": (i_go, 1), "IconPause": (i_pause, 1), "IconClock": (i_clock, 1), "IconBag": (i_bag, 1),
        "Bracket": (bracket, 1), "Stamp": (stamp, 1), "Step1": (step1, 1), "Step2": (step2, 1), "Step3": (step3, 1)}
 

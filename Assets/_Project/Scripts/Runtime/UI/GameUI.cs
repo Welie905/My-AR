@@ -22,6 +22,8 @@ public class GameUI : MonoBehaviour
     [SerializeField] private GameObject codexPanel;      // S3 圖鑑（掛 CodexUI）
     [SerializeField] private GameObject settingsPanel;   // 遊戲中的設定視窗
 
+    [SerializeField] private ScreenWipe wipe;            // 換頁的水波動畫；留空就直接切換
+
     [Header("遊戲中")]
     [SerializeField] private Text timerText;
     [SerializeField] private Text scoreText;
@@ -99,24 +101,24 @@ public class GameUI : MonoBehaviour
             enabled = false;
             return;
         }
-        game.StateChanged += Refresh;
+        game.StateChanged += OnStateChanged;
         game.ScoreChanged += RefreshScore;
         game.Discovered += OnDiscovered;
 
-        Bind(startButton, game.Restart);
-        Bind(howToButton, () => ShowHowTo(true));
-        Bind(howToBackButton, () => ShowHowTo(false));
-        Bind(howToStartButton, game.Restart);
+        Bind(startButton, () => Switch(true, game.Restart));
+        Bind(howToButton, () => Switch(true, () => ShowHowTo(true)));
+        Bind(howToBackButton, () => Switch(false, () => ShowHowTo(false)));
+        Bind(howToStartButton, () => Switch(true, game.Restart));
         Bind(menuQuitButton, QuitApp);
-        Bind(gameBackButton, game.ReturnToMenu);
-        Bind(settingsButton, () => ShowOverlay(settingsPanel, true));
-        Bind(settingsResumeButton, () => ShowOverlay(settingsPanel, false));
-        Bind(settingsMenuButton, game.ReturnToMenu);
+        Bind(gameBackButton, () => Switch(false, game.ReturnToMenu));
+        Bind(settingsButton, () => ShowSettings(true));
+        Bind(settingsResumeButton, () => ShowSettings(false));
+        Bind(settingsMenuButton, () => Switch(false, game.ReturnToMenu));
         Bind(settingsQuitButton, QuitApp);
-        Bind(codexButton, () => ShowOverlay(codexPanel, true));
-        Bind(codexBackButton, () => ShowOverlay(codexPanel, false));
-        Bind(resultRestartButton, game.Restart);
-        Bind(resultMenuButton, game.ReturnToMenu);
+        Bind(codexButton, () => Switch(true, () => ShowCodex(true)));
+        Bind(codexBackButton, () => Switch(false, () => ShowCodex(false)));
+        Bind(resultRestartButton, () => Switch(true, game.Restart));
+        Bind(resultMenuButton, () => Switch(false, game.ReturnToMenu));
 
         Refresh();
     }
@@ -125,7 +127,7 @@ public class GameUI : MonoBehaviour
     {
         if (game != null)
         {
-            game.StateChanged -= Refresh;
+            game.StateChanged -= OnStateChanged;
             game.ScoreChanged -= RefreshScore;
             game.Discovered -= OnDiscovered;
         }
@@ -247,12 +249,49 @@ public class GameUI : MonoBehaviour
         SetActive(menuPanel, !show);
     }
 
-    // 設定和圖鑑蓋住畫面時暫停遊戲，關掉就繼續。
-    private void ShowOverlay(GameObject panel, bool show)
+    // 換頁：水波蓋滿時才真的切換。動畫期間暫停遊戲，不扣玩家時間；圖鑑開著就繼續暫停。
+    private void Switch(bool forward, UnityAction change)
     {
-        SetActive(panel, show);
-        game.SetPaused(show);
-        if (show && panel == codexPanel) game.MarkDiscoveriesSeen();
+        if (wipe == null)
+        {
+            change();
+            PauseIfCovered();
+            return;
+        }
+        if (wipe.IsPlaying) return;
+        game.SetPaused(true);
+        wipe.Play(forward, () => { change(); game.SetPaused(true); }, PauseIfCovered);
+    }
+
+    private void PauseIfCovered() => game.SetPaused(codexPanel != null && codexPanel.activeSelf);
+
+    // 時間到由 GameManager 觸發，也用水波帶到結算；其他狀態改變都發生在 Switch 蓋滿的時候。
+    private void OnStateChanged()
+    {
+        if (game.State == GameState.Result && wipe != null && !wipe.IsPlaying)
+        {
+            UpdateTimer(); // 水漲上來前先歸零，不要停在 00:01
+            wipe.Play(true, Refresh, null);
+        }
+        else Refresh();
+    }
+
+    private void ShowCodex(bool show)
+    {
+        SetActive(codexPanel, show);
+        if (show) game.MarkDiscoveriesSeen();
+    }
+
+    // 設定是蓋在遊戲上的小面板，用滑入滑出，不用整頁的水波。
+    private void ShowSettings(bool show)
+    {
+        if (settingsPanel == null) return;
+        if (show)
+        {
+            settingsPanel.SetActive(true);
+            game.SetPaused(true);
+        }
+        else UIMotion.Close(settingsPanel, PauseIfCovered); // 面板滑完才繼續計時
     }
 
     private static void QuitApp()
