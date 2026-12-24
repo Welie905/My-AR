@@ -134,6 +134,20 @@ def egret_head():
 def egret_lid(): return *EGRET, f'<circle cx="298" cy="174" r="14" fill="#FFFFFF"/><path d="M286,174 Q297,184 309,174" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
 
 
+def egret_wing():
+    """受驚時張開的翅膀，肩膀在 (470,610)。"""
+    tips = ((548, 178), (628, 196), (700, 238), (758, 298), (796, 368), (812, 442), (800, 512))     # 由前到後每根飛羽的尖端
+    at = lambda x, y, k: (470 + (x - 470) * k, 610 + (y - 610) * k ** .8)
+    s = "".join(taper([((470, 610), at(x, y, .3), at(x, y, .7), (x, y))], 110, 74, "#FFFFFF") for x, y in tips)
+    for (x0, y0), (x1, y1) in zip(tips, tips[1:]):   # 羽毛之間的分隔線
+        (ax, ay), (bx, by) = at((x0 + x1) / 2, (y0 + y1) / 2, .5), at((x0 + x1) / 2, (y0 + y1) / 2, 1)
+        s += f'<path d="M{ax:.0f},{ay:.0f} L{bx:.0f},{by:.0f}" stroke="{SHADE}" stroke-width="9" stroke-linecap="round"/>'
+    return *EGRET, s
+
+
+def alert(): return 80, 180, f'<path d="M22,14 Q40,2 58,14 L50,112 Q40,122 30,112 Z" fill="{SUN}" stroke="{SUN}" stroke-width="10" stroke-linejoin="round"/><circle cx="40" cy="154" r="17" fill="{SUN}"/>'
+
+
 def egret(): return *EGRET, "".join(f()[2] for f in (egret_legs, egret_body, egret_neck, egret_crest, egret_head))
 
 
@@ -280,7 +294,7 @@ def step3():
 ART = {"Title": (title, 1.2), "Egret": (egret, 1), "Hills": (hills, 1), "Water": (water, 1), "Reeds": (reeds, 1), "Sun": (sun, 1), "Ripple": (ripple, 1), "FloatBubble": (float_bubble, 1), "WipeBubble": (wipe_bubble, 1),
        "WaveEdge": (wave_edge, 1), "Pill": (pill, 1), "Card": (card, 1), "IconBack": (i_back, 1), "IconGo": (i_go, 1), "IconPause": (i_pause, 1), "IconClock": (i_clock, 1), "IconBag": (i_bag, 1),
        **{f"Title{TITLE[i][0]}": (lambda i=i: title_char(i), 1.2) for i in (0, 2, 3, 4)}, "TitleDot": (title_dot, 1),
-       "EgretLegs": (egret_legs, 1), "EgretBody": (egret_body, 1), "EgretCrest": (egret_crest, 1), "EgretHead": (egret_head, 1), "EgretLid": (egret_lid, 1),
+       "EgretLegs": (egret_legs, 1), "EgretBody": (egret_body, 1), "EgretCrest": (egret_crest, 1), "EgretHead": (egret_head, 1), "EgretLid": (egret_lid, 1), "EgretWing": (egret_wing, 1), "Alert": (alert, 1),
        "HillsOnly": (lambda: hills(False), 1), "Train": (train, 1), **{f"Water{i + 1}": (lambda i=i: water_layer(i), 1) for i in range(3)}, "Ring": (ring, 1), "Glint": (glint, 1), "BubbleRim": (lambda: float_bubble(0), 1),   # 只有框和反光，疊在物品前面才不會讓物品褪色
       
        **{f"Reed{i + 1}": (lambda i=i: reeds(REEDS[i:i + 1], False), 1) for i in range(6)}, "ReedLeaves": (lambda: reeds((), True), 1),

@@ -110,6 +110,39 @@
    "lufs_max": -14.0,
    "loop": false,
    "ok": true
+  },
+  {
+   "name": "egret_startle",
+   "file": "egret_startle.wav",
+   "files": [
+    "egret_startle.wav"
+   ],
+   "sound": "recipe: duck/quack (-6) + whoosh/cloth x3",
+   "dur_s": 0.92,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "sticker_land",
+   "file": "sticker_land.wav",
+   "files": [
+    "sticker_land.wav"
+   ],
+   "sound": "paper/card",
+   "dur_s": 0.36,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "sticker_flip",
+   "file": "sticker_flip.wav",
+   "files": [
+    "sticker_flip.wav"
+   ],
+   "sound": "paper/page",
+   "dur_s": 0.51,
+   "loop": false,
+   "ok": true
   }
  ]
 }
