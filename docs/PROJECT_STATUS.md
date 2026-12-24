@@ -5,6 +5,13 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（AR 小溪）：
+  - 掃到圖卡會長出一條小溪：水從中間漫開，河岸、芒草、高架橋、夕陽、白鷺鷥依序立起來，高鐵會開過去。
+  - 水一開始混濁，每戳破一顆泡泡就清一些（12 件全清），看得到溪底和小魚，全清後魚會跳出水面；結算畫面的水色也跟著變。
+  - 泡泡改成從水裡冒出來；泡泡和 3D 物件的外觀沒有改。點 AR 裡的白鷺鷥也會嚇到牠。
+  - 圖由 `Tools/make_river_art.py` 產生，模型與材質在 `Assets/_Project/Art/River`，著色程式在 `Art/Shaders/River*.shader`。
+  - 畫質設定的 Anti Aliasing 改為 4x，橋和芒草邊緣才不會有鋸齒。
+  - 驗證：Play Mode 以模擬相機繞著看過前、後、側、正上方與低角度，走過完整一局、結算、重玩；預覽影片在 `output/AR小溪預覽.mp4`。手機上的流暢度尚未確認。
 - 2026-12-24（點擊特效）：
   - 點畫面任何地方會盪開水波、冒出小泡泡，所有畫面共用；純裝飾，不擋按鈕和泡泡。
   - 驗證：Play Mode 送出模擬滑鼠點擊，首頁、開始按鈕、遊戲中、圖鑑、結算都正常，連點 4 下也正常；預覽影片在 `output/點擊特效預覽.mp4`。尚未在手機上確認；同時用多根手指時只有第一根有特效。
