@@ -5,6 +5,10 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（收集物與圖鑑）：
+  - 寶特瓶、鉛筆、舊手錶換成自製曲面模型；新增鋁罐、手搖飲料杯、鑰匙（遺失物），共 6 種，兩個場景的 `BubbleSpawner` 與 `CodexUI` 都已接好。
+  - 圖鑑每格顯示物品圖示，介紹視窗改為不透明。
+  - 驗證：Play Mode 模擬觸控點五顆泡泡皆得分，三種新物品都會計入圖鑑；尚未在手機實測。
 - 2026-12-24（依手機實拍修正）：
   - 泡泡直徑 4 → 6.5 cm，間距、範圍、水花同步調整，最多 5 顆；泡泡邊緣彩虹膜加強；手錶、鉛筆、寶特瓶改成認得出來的簡單造型（仍是暫代，待美術模型）。
   - 刪除兩個場景的測試方塊 `tst/Cube`；頂端藍色列延伸到瀏海區；計時框加高。
