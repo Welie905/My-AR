@@ -44,7 +44,7 @@ pages.append(f'<section class="mist">{pic(BG + "簡報_封面.svg", at(0, 0, 192
 
 # 2 怎麼用
 rows = [("做簡報", "第 14 頁", "05_底圖_無字、02_插畫"), ("做海報", "第 15 頁", "05_底圖_無字、03_物品"), ("放遊戲畫面", "第 11、12 頁", "06_遊戲畫面"),
-        ("查顏色和字型", "第 5 到 7 頁", "01_色票與字型"), ("更新提案簡報的內容", "第 13 頁", "不用素材，照表改字")]
+        ("查顏色和字型", "第 5 到 7 頁", "01_色票與字型"), ("更新提案簡報的內容", "第 13 頁", "不用素材，照表改字"), ("印掃描用的圖卡", "第 18 頁", "07_掃描圖卡")]
 page("mist", "先看這頁：你要做什麼？", '<table class="big"><tr><th>你要做的事</th><th>看哪一頁</th><th>用素材包的哪個資料夾</th></tr>' + "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows) + "</table>"
      '<p style="margin-top:44px">這份手冊是我們做遊戲畫面時用的設計，整理給你們沿用，讓遊戲、簡報、海報看起來是同一組作品。<br>素材可以直接拖進 PowerPoint、Canva 或 Illustrator。</p>')
 
@@ -135,7 +135,7 @@ poster += pic(BUBBLE + "泡泡_14_小鴨玩具.png", at(500, 170, 110), 800) + p
 poster += f'<p style="{at(40, 752, 420)}font-size:27px;color:{art.GOLD}">60 秒，你能撿回幾件？</p><p style="{at(40, 796, 420)}font-size:18px;color:{art.PAPER};line-height:1.6">拿起手機，掃圖卡，戳泡泡。<br>找回 2 件遺失物，或拿到 100 分就過關。</p>'
 poster += f'<div style="{at(500, 750, 104, 104)}background:{art.PAPER};border-radius:14px;font-size:16px;text-align:center;padding-top:28px;line-height:1.4">QR Code<br>或攤位</div></div>'
 page("paper", "", poster + '<div style="margin-left:730px"><h1>海報版面示範</h1><table class="num"><tr><td>1</td><td><b>上面：標題。</b>周圍留空，遠遠就看得到。</td></tr><tr><td>2</td><td><b>中間：白鷺鷥和夕陽。</b>只有一個主角，泡泡放一兩顆就好。</td></tr><tr><td>3</td><td><b>下面：深色水底。</b>放一句吸引人的話、玩法、QR Code 或攤位位置。</td></tr></table>'
-     '<h2 style="margin-top:44px">尺寸</h2><p>無字底圖是 A 系列直式比例。PNG 印 A3 剛好 300 dpi；要印 A2、A1，請用 SVG 檔，放大不會糊。貼紙和 3D 泡泡是 1200 px，印出來 10 公分以內最清楚。</p><p style="margin-top:20px">底圖沒有留出血。印刷廠要求出血時，請把底圖稍微放大，讓四邊各多 3 mm。</p><p style="margin-top:20px">掃描用的圖卡請用原檔列印，不要改色、裁切或疊字，否則手機會認不出來。</p></div>')
+     '<h2 style="margin-top:44px">尺寸</h2><p>無字底圖是 A 系列直式比例。PNG 印 A3 剛好 300 dpi；要印 A2、A1，請用 SVG 檔，放大不會糊。貼紙和 3D 泡泡是 1200 px，印出來 10 公分以內最清楚。</p><p style="margin-top:20px">底圖沒有留出血。印刷廠要求出血時，請把底圖稍微放大，讓四邊各多 3 mm。</p><p style="margin-top:20px">海報上的白鷺鷥是裝飾，手機掃了不會有反應。掃描用的圖卡看第 18 頁。</p></div>')
 
 # 16 該做不該做
 eg = pic(SVG + "白鷺鷥.svg", "height:200px"); du = pic(STICKER + "14_小鴨玩具.png", "height:200px", 420)
@@ -150,10 +150,15 @@ word = [("作品名稱", "泡泡筏子溪", "不要加空格或標點"), ("標�
         ("兩種東西", "廢棄物、遺失物", "遺失物是小學生掉的"), ("收集頁", "圖鑑", "不寫「背包」或「收藏冊」"), ("掃描的圖", "圖卡", "不寫「Marker」或「辨識圖」")]
 page("mist", "用詞統一", '<table class="big"><tr><th>講到</th><th>請寫</th><th>提醒</th></tr>' + "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in word) + "</table>", "遊戲、簡報、海報寫一樣的詞，老師和參觀的人比較好懂。")
 
-# 18 清單
-folder = [("01_色票與字型", "色票圖、色碼文字檔、粉圓字型和授權"), ("02_插畫", "標題字、白鷺鷥、溪水、圖示等，SVG 和 PNG 各一份"), ("03_物品", "15 種物品，貼紙版和去背版，每張 1200 px"), ("04_泡泡", "15 顆 3D 泡泡，透明背景，每張 1200 px"), ("05_底圖_無字", "簡報 5 張（16:9）、直式海報 1 張"), ("06_遊戲畫面", "9 張畫面，其中 4 張是透明背景")]
+# 18 圖卡
+page("paper", "手機要掃的是這張圖卡", f'<div class="row" style="gap:90px;margin-top:10px">{pic("07_掃描圖卡/掃描圖卡_列印20x20公分.png", "width:740px;height:740px")}'
+     '<div style="width:870px"><table class="num"><tr><td>1</td><td>印成 <b>20 × 20 公分</b>的正方形，和遊戲裡的設定一樣。</td></tr><tr><td>2</td><td>不要改色、裁切、疊字或加框進圖裡，手機可能會認不出來。</td></tr><tr><td>3</td><td>用霧面紙，比較不會反光。</td></tr><tr><td>4</td><td>印好先用手機掃一次，再拿去展場。</td></tr></table>'
+     f'<h2 style="margin-top:44px">不要印成這張</h2><div class="row" style="gap:36px;align-items:center"><div class="demo" style="width:260px;height:240px;position:relative">{pic(SVG + "夕陽.svg", at(70, 40, 150))}{pic(SVG + "白鷺鷥.svg", at(50, 24, 150))}</div><p style="width:560px">這隻是首頁和海報的裝飾，<br>掃了不會冒出泡泡。</p></div></div></div>')
+
+# 19 清單
+folder = [("01_色票與字型", "色票圖、色碼文字檔、粉圓字型和授權"), ("02_插畫", "標題字、白鷺鷥、溪水、圖示等，SVG 和 PNG 各一份"), ("03_物品", "15 種物品，貼紙版和去背版，每張 1200 px"), ("04_泡泡", "15 顆 3D 泡泡，透明背景，每張 1200 px"), ("05_底圖_無字", "簡報 5 張（16:9）、直式海報 1 張"), ("06_遊戲畫面", "9 張畫面，其中 4 張是透明背景"), ("07_掃描圖卡", "遊戲真正在掃的圖，印 20 × 20 公分")]
 page("deep", "素材包裡有什麼", '<div class="row" style="gap:80px"><div style="width:960px"><table>' + "".join(f'<tr><td style="width:300px;color:{art.GOLD}">{a}</td><td>{b}</td></tr>' for a, b in folder) + "</table></div>"
-     '<div style="width:680px"><h2>可以放心用嗎？</h2><p>插畫和 3D 物品是程式與 AI 組用 AI 協助、寫程式畫出來的，沒有用圖庫或網路圖片。課程若要求標示 AI 使用，請寫上這一點。</p><p style="margin-top:24px">粉圓字型是 justfont 的開源字型（SIL OFL 1.1），可以用在簡報和印刷品。字型檔要轉傳給別人時，請連授權檔一起給。</p>'
+     '<div style="width:680px"><h2>可以放心用嗎？</h2><p>圖卡是專案裡原有的圖。插畫和 3D 物品是程式與 AI 組用 AI 協助、寫程式畫出來的，沒有用圖庫或網路圖片。課程若要求標示 AI 使用，請寫上這一點。</p><p style="margin-top:24px">粉圓字型是 justfont 的開源字型（SIL OFL 1.1），可以用在簡報和印刷品。字型檔要轉傳給別人時，請連授權檔一起給。</p>'
      f'<h2 style="margin-top:36px">缺什麼就跟我們說</h2><p>要別的尺寸、別的角度或新的圖，我們可以再輸出。</p></div></div>')
 
 CSS = f"""@font-face{{font-family:H;src:url({(KIT / '01_色票與字型/jf-openhuninn-2.1.ttf').as_uri()})}}

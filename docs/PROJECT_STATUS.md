@@ -7,7 +7,7 @@
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
 - 2026-12-24（換頁水聲、設計素材包）：
   - 換頁動畫加上水聲 `water_wipe.wav`（earshot 合成，可自由使用），兩個場景的 `GameUI` 都已接好。
-  - `output/` 新增給簡報與海報同仁的「設計風格手冊」PDF（18 頁）與素材包 zip；由 `Tools/export_design_kit.py`、`Tools/make_design_guide.py` 產生。貼紙、3D 泡泡與遊戲畫面是在 Unity 內另外拍的，腳本不會重拍。
+  - `output/` 新增給簡報與海報同仁的「設計風格手冊」PDF（19 頁，第 18 頁是掃描用的圖卡）與素材包 zip；由 `Tools/export_design_kit.py`、`Tools/make_design_guide.py` 產生。貼紙、3D 泡泡與遊戲畫面是在 Unity 內另外拍的，腳本不會重拍。
   - 驗證：Play Mode 換頁時水聲有播放、結束後停止，結算換頁也有；PDF 已逐頁檢查。水聲尚未在手機喇叭試聽。
 - 2026-12-24（換頁動畫）：
   - 新增 `ScreenWipe`（溪水漲過畫面換頁，約 0.8 秒），所有換頁都已接上；暫停與物品介紹面板關閉時改為滑出。
