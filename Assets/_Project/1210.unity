@@ -2134,8 +2134,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BubbleSpawner
   bubblePrefabs:
   - {fileID: 7686155549824722524, guid: 0f84f057a7ed38b4787c46993850ac43, type: 3}
+  - {fileID: 7686155549824722524, guid: 131a5072f9c4d7d469f02f206f4c224f, type: 3}
+  - {fileID: 7686155549824722524, guid: 61b5a9f965734014193bb75fd0348096, type: 3}
   - {fileID: 237655762415593173, guid: b5774c8ab81fb8246a4f6a99d5fc8c1a, type: 3}
   - {fileID: 8089110258836175344, guid: 5c59d8ae9d8994745b92849bd3a57686, type: 3}
+  - {fileID: 7686155549824722524, guid: 5efaf1e3baa79c04aab0e93c4e5cbb89, type: 3}
   spawnRoot: {fileID: 0}
   areaSize: {x: 0.2, y: 0.2}
   heightRange: {x: 0.04, y: 0.075}
@@ -7524,8 +7527,11 @@ MonoBehaviour:
   game: {fileID: 1072541833}
   entries:
   - {fileID: 7686155549824722524, guid: 0f84f057a7ed38b4787c46993850ac43, type: 3}
+  - {fileID: 7686155549824722524, guid: 131a5072f9c4d7d469f02f206f4c224f, type: 3}
+  - {fileID: 7686155549824722524, guid: 61b5a9f965734014193bb75fd0348096, type: 3}
   - {fileID: 237655762415593173, guid: b5774c8ab81fb8246a4f6a99d5fc8c1a, type: 3}
   - {fileID: 8089110258836175344, guid: 5c59d8ae9d8994745b92849bd3a57686, type: 3}
+  - {fileID: 7686155549824722524, guid: 5efaf1e3baa79c04aab0e93c4e5cbb89, type: 3}
   slotContainer: {fileID: 150253273}
   slotTemplate: {fileID: 902094979}
   detailPanel: {fileID: 2007942001}
