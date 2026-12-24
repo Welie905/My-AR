@@ -5,6 +5,10 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（換頁水聲、設計素材包）：
+  - 換頁動畫加上水聲 `water_wipe.wav`（earshot 合成，可自由使用），兩個場景的 `GameUI` 都已接好。
+  - `output/` 新增給簡報與海報同仁的「設計風格手冊」PDF（18 頁）與素材包 zip；由 `Tools/export_design_kit.py`、`Tools/make_design_guide.py` 產生。貼紙、3D 泡泡與遊戲畫面是在 Unity 內另外拍的，腳本不會重拍。
+  - 驗證：Play Mode 換頁時水聲有播放、結束後停止，結算換頁也有；PDF 已逐頁檢查。水聲尚未在手機喇叭試聽。
 - 2026-12-24（換頁動畫）：
   - 新增 `ScreenWipe`（溪水漲過畫面換頁，約 0.8 秒），所有換頁都已接上；暫停與物品介紹面板關閉時改為滑出。
   - 物品小知識不再於數字旁的空白處提早斷行。
