@@ -5,6 +5,9 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（點擊特效）：
+  - 點畫面任何地方會盪開水波、冒出小泡泡，所有畫面共用；純裝飾，不擋按鈕和泡泡。
+  - 驗證：Play Mode 送出模擬滑鼠點擊，首頁、開始按鈕、遊戲中、圖鑑、結算都正常，連點 4 下也正常；預覽影片在 `output/點擊特效預覽.mp4`。尚未在手機上確認；同時用多根手指時只有第一根有特效。
 - 2026-12-24（互動動畫）：
   - 首頁泡泡可以戳破再長回來；戳白鷺鷥會跳起來拍翅膀、冒驚嘆號。
   - 結算的貼紙一張張掉下來，種類少時自動放大；貼紙都貼好才蓋過關章。
