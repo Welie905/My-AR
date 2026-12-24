@@ -168,7 +168,7 @@ MonoBehaviour:
   vibrateOnPop: 1
   floatHeight: 0.004
   floatSpeed: 1.5
-  spinSpeed: 25
+  spinSpeed: 0
   breathe: 0.03
   growTime: 0.35
 --- !u!1001 &5807731924983032140
@@ -181,7 +181,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 8a51e51badec7fd469d4f9e413648713, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.03
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a51e51badec7fd469d4f9e413648713, type: 3}
       propertyPath: m_LocalPosition.y
@@ -189,15 +189,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a51e51badec7fd469d4f9e413648713, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.03
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a51e51badec7fd469d4f9e413648713, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.9702957
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a51e51badec7fd469d4f9e413648713, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0.2419219
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a51e51badec7fd469d4f9e413648713, type: 3}
       propertyPath: m_LocalRotation.y
