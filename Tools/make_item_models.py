@@ -42,11 +42,6 @@ def move(faces, x=0, y=0, z=0):
     return [[(p[0] + x, p[1] + y, p[2] + z) for p in fc] for fc in faces]
 
 
-class Soft(list):
-    """毛的面：打光方向沿用底下的橢圓球 (中心, 半徑)，看起來柔軟而不是一根根刺。"""
-    def __init__(self, pts, ball): super().__init__(pts); self.ball = ball
-
-
 # ---------- 造型（面的頂點順序以外側為正） ----------
 def lathe(profile, n=32):
     """沿 Z 軸旋轉成形。profile = [(z, r)]，z、r 可為角度的函式。"""
@@ -345,40 +340,59 @@ def duck():
 
 
 def pomeranian():
-    """白色博美（彩蛋）：正面坐姿，毛是一撮一撮的小尖錐。"""
-    p = defaultdict(list)
+    """白色博美（彩蛋）：圓滾滾一大團，四隻小短腿，咧嘴笑。"""
+    balls = [((-.02, .06, .14), (.185, .15, .15)), ((-.12, .06, .06), (.12, .11, .12)), ((.08, .06, .06), (.12, .11, .12)),   # 頭、臉頰
+             ((-.02, .04, -.08), (.23, .17, .19)), ((.06, -.04, -.1), (.23, .16, .175)), ((.17, -.07, -.06), (.14, .12, .15)),     # 胸毛、身體、屁股
+             ((.2, -.1, .1), (.085, .08, .1))]                                                                                  # 捲到背上的尾巴
     golden = math.pi * (3 - math.sqrt(5))
+    locks = [(math.sqrt(1 - h * h) * math.cos(golden * i), math.sqrt(1 - h * h) * math.sin(golden * i), h) for i, h in ((i, 1 - (2 * i + 1) / 95) for i in range(95))]
+    face = norm((-.03, .75, .42))
 
-    def fluff(c, rad, count, length, width, comb, keep=lambda n: True):
-        for i in range(count):
-            h = 1 - 2 * (i + .5) / count; q = math.sqrt(1 - h * h)
-            n = (q * math.cos(golden * i), q * math.sin(golden * i), h)
-            if n[1] < -.45 or not keep(n): continue
-            base = tuple(c[k] + rad[k] * n[k] * .9 for k in range(3))
-            d = norm(tuple(n[k] + comb[k] for k in range(3))); l = length * (.8 + .4 * ((i * 7) % 10) / 10)
-            mid = tuple(base[k] + d[k] * l * .5 for k in range(3))
-            tip = tuple(base[k] + (d[k] + comb[k] * .5) * l for k in range(3))
-            p["Fur"].extend(Soft(f, (c, rad)) for f in tube([base, mid, tip], [width, width * .8, 0], 6))
+    def dist(q):                                  # 幾顆橢圓球融成一團的距離函式（smooth min）
+        d = 1
+        for c, r in balls:
+            v = sub(q, c); a = math.sqrt(sum((v[k] / r[k]) ** 2 for k in range(3))); b = math.sqrt(sum((v[k] / r[k] ** 2) ** 2 for k in range(3))) or 1
+            e = a * (a - 1) / b; h = max(.07 - abs(d - e), 0) / .07
+            d = min(d, e) - h * h * .07 / 4
+        return d
 
-    head, body = (0, .03, .12), (0, -.02, -.17)
-    p["Fur"] += blob(*head, .195, .165, .17, 28) + blob(*body, .185, .155, .19, 24)
-    fluff((.18, -.09, 0), (.1, .08, .14), 60, .055, .036, (.3, 0, .6))                                     # 尾巴
-    fluff(body, (.19, .155, .19), 200, .055, .038, (0, 0, -.9))
-    fluff((0, .06, -.07), (.16, .13, .1), 90, .06, .038, (0, .1, -1))                                       # 胸前的鬃毛
-    fluff(head, (.2, .165, .175), 260, .05, .036, (0, -.5, -.1), lambda n: not (n[1] > .62 and abs(n[0]) < .62 and n[2] < .5))
+    def surface(o, d):                            # 從 o 往 d 方向找到表面
+        lo, hi = 0, .6
+        for _ in range(22):
+            mid = (lo + hi) / 2
+            if dist(tuple(o[k] + d[k] * mid for k in range(3))) < 0: lo = mid
+            else: hi = mid
+        return lo
+    core, n, m = (.02, .02, .0), 90, 60
+    rings = []
+    for i in range(m + 1):
+        h = math.pi * i / m; ring = []
+        for k in range(n):
+            a = TAU * k / n; d = (math.sin(h) * math.cos(a), math.sin(h) * math.sin(a), -math.cos(h))
+            near = min((d[0] - l[0]) ** 2 + (d[1] - l[1]) ** 2 + .3 * (d[2] - l[2]) ** 2 for l in locks)   # 往下垂的圓潤毛束，臉上留平
+            puff = .013 * max(0, 1 - near / .035) * min(1, max(0, (1 - dot(d, face)) / .1 - .55))
+            r = surface(core, d) + puff
+            ring.append(tuple(core[j] + d[j] * r for j in range(3)))
+        rings.append(ring)
+    p = defaultdict(list)
+    p["Fur"] += [[lo[k], lo[(k + 1) % n], hi[(k + 1) % n], hi[k]] for lo, hi in zip(rings, rings[1:]) for k in range(n)]
+    cx = -.02
+    on = lambda x, z: surface((x, 0, z), (0, 1, 0))
     for s in (-1, 1):
-        p["Fur"] += tube([(s * .098, .05, .23), (s * .118, .055, .29), (s * .13, .055, .325), (s * .134, .055, .342)], [.062, .046, .024, 0], 14)
-        p["Pink"] += tube([(s * .102, .094, .262), (s * .118, .089, .293), (s * .128, .073, .322)], [.024, .018, 0], 10)
-        p["Dark"] += blob(s * .073, .178, .145, .027, .02, .03, 16)
-        p["White"] += blob(s * .073 + .009, .197, .156, .008, .006, .008, 8)
-        p["Fur"] += blob(s * .034, .2, .068, .044, .04, .034, 16)                                              # 嘴邊肉
-        p["Fur"] += blob(s * .085, .14, -.335, .055, .07, .045, 16)                                            # 前腳
-        p["Dark"] += tube([(0, .247, .078), (s * .014, .247, .056), (s * .036, .24, .05), (s * .056, .222, .062)], .0048, 6)   # 微笑
-        p["Pink"] += blob(s * .105, .168, .085, .022, .012, .013, 10)                                          # 腮紅
-        for t in (-.02, .02): p["Dark"] += tube([(s * .085 + t, .2, -.32), (s * .085 + t, .207, -.345)], .0035, 5)
-    p["Fur"] += blob(0, .165, .085, .085, .055, .06, 18)
-    p["Pink"] += blob(0, .222, .03, .022, .016, .03, 14)                                                       # 舌頭
-    p["Dark"] += blob(0, .243, .094, .025, .018, .019, 14)                                                     # 鼻子
+        p["Fur"] += move(rot(blob(0, 0, 0, .042, .028, .062, 18), "y", s * 24), cx + s * .115, .06, .27)         # 小圓耳，半埋在毛裡
+        p["Pink"] += move(rot(blob(0, 0, 0, .021, .012, .036, 14), "y", s * 24), cx + s * .118, .083, .28)
+        ex, ez = cx + s * .066, .165
+        p["Dark"] += blob(ex, on(ex, ez), ez, .021, .014, .021, 18)
+        p["White"] += blob(ex + .006, on(ex, ez) + .013, ez + .008, .0065, .004, .0065, 8)
+    my = on(cx, .1)
+    for s in (-1, 1): p["Fur"] += blob(cx + s * .027, my + .01, .108, .037, .03, .024, 16)                        # 嘴邊
+    p["Fur"] += blob(cx, my + .008, .126, .034, .03, .026, 16)
+    p["Dark"] += blob(cx, my + .002, .08, .062, .026, .036, 20)                                                   # 張開的嘴
+    p["Pink"] += blob(cx, my + .018, .07, .038, .02, .023, 16)                                                    # 舌頭
+    p["Brown"] += blob(cx, my + .038, .131, .023, .015, .017, 16)                                                 # 鼻子
+    for x, y in ((-.105, .06), (.035, .07), (.165, -.04), (.0, -.09)):                                            # 小短腿
+        p["Fur"] += tube([(x, y, -.2), (x, y, -.29), (x, y + .004, -.345)], [.066, .05, .04], 14)
+        p["Fur"] += blob(x, y + .016, -.352, .044, .052, .027, 16)
     return p
 
 
@@ -394,10 +408,6 @@ def smooth_normals(faces, limit=math.cos(math.radians(38))):
         for p in {kk(q) for q in f}: near[p].append(i)
     out = []
     for i, f in enumerate(faces):
-        if isinstance(f, Soft):
-            c, q = f.ball
-            u = norm(fn[i])                       # 混一點面自己的方向，才看得出一撮一撮
-            out.append([norm(tuple(norm(tuple((p[j] - c[j]) / q[j] ** 2 for j in range(3)))[k] + .3 * u[k] for k in range(3))) for p in f]); continue
         u, row = norm(fn[i]), []
         for p in f:
             s = (0, 0, 0)
@@ -412,8 +422,7 @@ def write(name, parts):
     lines, vi, ni, tris, far = ["mtllib Items.mtl", f"o {name}"], {}, {}, 0, 0
     body = []
     for mat, faces in parts.items():
-        clean = lambda f: [p for k, p in enumerate(f) if max(abs(c) for c in sub(p, f[k - 1])) > 1e-6]
-        faces = [Soft(clean(f), f.ball) if isinstance(f, Soft) else clean(f) for f in faces]
+        faces = [[p for k, p in enumerate(f) if max(abs(c) for c in sub(p, f[k - 1])) > 1e-6] for f in faces]
         faces = [f for f in faces if len(f) > 2]
         body += [f"g {name}_{mat}", f"usemtl {mat}"]
         for f, ns in zip(faces, smooth_normals(faces)):
