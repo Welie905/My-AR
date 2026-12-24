@@ -5,6 +5,10 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（首頁動畫）：
+  - 首頁拆成零件後全部會動：標題字和字旁泡泡漂浮、白鷺鷥呼吸／眨眼／低頭探水、高鐵定時開過、甜根子草被風吹、溪水流動、太陽倒影閃動、泡泡裡的物品搖晃；所有按鈕改成有彈性的手感。
+  - 白鷺鷥重畫（脖子更細長）；零件由 `Tools/make_ui_art.py` 產生。`ItemRubberDuck`、`ItemPlasticBottle` 是 3D 模型拍照裁下來的，腳本不會重做。遊戲中的泡泡與 3D 物件沒有更動。
+  - 驗證：Play Mode 直式、橫式、平板比例都看過，完整流程跑過沒有錯誤；預覽影片在 `output/首頁動畫預覽.mp4`。尚未在手機上確認流暢度與耗電。
 - 2026-12-24（App 圖示）：
   - 換成像素風白鷺鷥圖示，Android 的 18 個圖示格（Adaptive、Round、Legacy）都已填好；圖在 `Assets/_Project/Art/AppIcon/`，由 `Tools/make_app_icon.py` 產生（可用 `output/App圖示/App圖示_正方形_1024.png` 重做）。
   - 圓角由手機系統裁切，所以會和同一支手機上的其他 App 一致；Android 7.1 沒有系統裁切，用已裁好圓角的版本。
