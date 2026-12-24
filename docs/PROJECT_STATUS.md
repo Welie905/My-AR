@@ -5,6 +5,12 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（互動動畫）：
+  - 首頁泡泡可以戳破再長回來；戳白鷺鷥會跳起來拍翅膀、冒驚嘆號。
+  - 結算的貼紙一張張掉下來，種類少時自動放大；貼紙都貼好才蓋過關章。
+  - 圖鑑第一次收集到的物品會從剪影翻成彩色貼紙（同一次開 App 只翻一次）。
+  - 新音效 `egret_startle`、`sticker_land`、`sticker_flip` 由 earshot 合成，可自由使用。
+  - 驗證：Play Mode 用實際點擊位置測過，含覓食中被戳、破到一半離開、撿 1／3／9／15 種的結算；預覽影片在 `output/互動動畫預覽.mp4`。尚未在手機上確認，音效也還沒用手機喇叭聽過。
 - 2026-12-24（首頁動畫）：
   - 首頁拆成零件後全部會動：標題字和字旁泡泡漂浮、白鷺鷥呼吸／眨眼／低頭探水、高鐵定時開過、甜根子草被風吹、溪水流動、太陽倒影閃動、泡泡裡的物品搖晃；所有按鈕改成有彈性的手感。
   - 白鷺鷥重畫（脖子更細長）；零件由 `Tools/make_ui_art.py` 產生。`ItemRubberDuck`、`ItemPlasticBottle` 是 3D 模型拍照裁下來的，腳本不會重做。遊戲中的泡泡與 3D 物件沒有更動。
