@@ -1788,6 +1788,7 @@ MonoBehaviour:
   - {fileID: 8089110258836175344, guid: 5c59d8ae9d8994745b92849bd3a57686, type: 3}
   - {fileID: 7686155549824722524, guid: 5efaf1e3baa79c04aab0e93c4e5cbb89, type: 3}
   - {fileID: 7686155549824722524, guid: c545c1e7d19e9754b89c9a6244b90085, type: 3}
+  - {fileID: 7686155549824722524, guid: d4ffe3378bf22f64d8c452c08bac82c9, type: 3}
   spawnRoot: {fileID: 0}
   areaSize: {x: 0.2, y: 0.2}
   heightRange: {x: 0.04, y: 0.075}
@@ -5254,6 +5255,7 @@ MonoBehaviour:
   - {fileID: 8089110258836175344, guid: 5c59d8ae9d8994745b92849bd3a57686, type: 3}
   - {fileID: 7686155549824722524, guid: 5efaf1e3baa79c04aab0e93c4e5cbb89, type: 3}
   - {fileID: 7686155549824722524, guid: c545c1e7d19e9754b89c9a6244b90085, type: 3}
+  - {fileID: 7686155549824722524, guid: d4ffe3378bf22f64d8c452c08bac82c9, type: 3}
   slotContainer: {fileID: 74754923}
   slotTemplate: {fileID: 1466409071}
   detailPanel: {fileID: 34472405}
