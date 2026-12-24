@@ -5,6 +5,12 @@
 - 已有遊戲程式（2026-12-17）：`Bubble`、`BubbleSpawner`、`BubbleTapInput`、`GameManager`、`GameUI`、`CodexUI`（首頁／教學／遊戲／結算／圖鑑／設定，版型依 Figma），以及 Input Actions `BubbleControls`。設定方式見 docs/07_泡泡遊戲腳本設定.md。
 - 已匯出 `Builds/BubbleRiver_Scripts_v6.unitypackage`（2026-12-17，加入首頁、圖鑑、設定 UI 與精緻化：配色、粉圓字型、泡泡 Shader、倒數、音效、安全區域），並和 07、08 兩份說明（轉成 Google 文件）一起上傳到組內 Drive「unity package」資料夾。給組長的新手版步驟見 docs/08_組長匯入教學.md。
 - 2026-12-17：移除 Main Camera 上多的 Audio Listener；UI 改為適應各種螢幕比例（電腦 16:9、手機 9:16、長螢幕 9:20 已渲染檢查）。此變更在 GitHub，尚未重新匯出 package。
+- 2026-12-24（打包 APK）：
+  - 新增選單「泡泡筏子溪 → 打包 APK」（`Scripts/Editor/BuildApk.cs`），輸出到 `Builds/BubbleRiver.apk`，不進 Git。
+  - 最低版本改為 Android 10（API 29），這是 Vuforia 的要求；只支援 64 位元 ARM 手機。
+  - 專案路徑不能有中文，否則安卓打包會失敗；選單會先檢查並說明。
+  - 打包失敗時 Vuforia 可能會清空 `VuforiaConfiguration.asset` 的授權碼，提交前要看一下，被清空就還原。
+  - 驗證：打包成功、簽章有效、圖卡資料與 Vuforia 都在 APK 內。尚未在手機上安裝測試。
 - 2026-12-24（AR 小溪）：
   - 掃到圖卡會長出一條小溪：水從中間漫開，河岸、芒草、高架橋、夕陽、白鷺鷥依序立起來，高鐵會開過去。
   - 水一開始混濁，每戳破一顆泡泡就清一些（12 件全清），看得到溪底和小魚，全清後魚會跳出水面；結算畫面的水色也跟著變。
